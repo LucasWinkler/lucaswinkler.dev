@@ -1,0 +1,10 @@
+{
+  "name": "verify-lucaswinkler-dev-helpers",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Skill-local Playwright harness. Install here only — never into the site package.json.",
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}
