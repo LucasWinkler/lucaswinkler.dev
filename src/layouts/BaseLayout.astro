@@ -26,7 +26,7 @@ const {
   includeSchema = true,
 } = Astro.props;
 
-const noiseTile = await getImage({ src: noiseTexture, format: 'webp' });
+const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 40, width: 256 });
 ---
 
 <!doctype html>
