@@ -10,7 +10,7 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # shellcheck disable=SC1091
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-# Pin Node from .nvmrc (24.15.0); package.json engines require 24.x.
+# Pin Node from .nvmrc (26.15.1); package.json engines require 26.x.
 # Prefer `nvm which <version>` over `nvm which current` — some images put
 # another Node ahead on PATH and make "current" resolve to that binary.
 NODE_VERSION="$(tr -d '[:space:]' < .nvmrc)"
@@ -25,6 +25,12 @@ export PATH="$NODE_BIN_DIR:$PATH"
 sudo ln -sfn "$NODE_BIN" /usr/local/bin/node
 sudo ln -sfn "$NODE_BIN_DIR/npm" /usr/local/bin/npm
 sudo ln -sfn "$NODE_BIN_DIR/npx" /usr/local/bin/npx
+
+# Node 26+ no longer ships Corepack in the default binary tarball.
+if ! command -v corepack >/dev/null 2>&1; then
+  npm install -g corepack
+fi
+sudo ln -sfn "$(command -v corepack)" /usr/local/bin/corepack
 
 corepack enable
 corepack prepare pnpm@10.33.3 --activate

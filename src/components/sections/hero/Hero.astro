@@ -12,8 +12,8 @@ import heroImage from '@/assets/images/hero-blue-abstract.png';
 
 const heroImageOptions = {
   src: heroImage,
-  layout: 'full-width',
-  fit: 'cover',
+  layout: 'full-width' as const,
+  fit: 'cover' as const,
 };
 
 const [heroAvif, heroWebp, heroLqip, heroSrc] = await Promise.all([
