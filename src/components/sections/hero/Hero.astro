@@ -65,7 +65,8 @@ const introEnterIndex = headlineWordsByLine.flat().length;
       <HeroShaderStack client:load />
       <div
         class='hero-panel__scrim pointer-events-none absolute inset-0 z-[1] bg-linear-to-b from-black/55 via-black/35 to-black/65'
-        aria-hidden='true'></div>
+        aria-hidden='true'>
+      </div>
     </div>
 
     <div class='texture-noise-overlay pointer-events-none absolute inset-0 z-[2]' aria-hidden='true'></div>
@@ -74,25 +75,29 @@ const introEnterIndex = headlineWordsByLine.flat().length;
       <div class='section-inner'>
         <div class='flex max-w-[56rem] flex-col gap-4 sm:gap-5'>
           <h1 id='hero-heading' tabindex='-1' class='scroll-anchor type-hero m-0 max-w-[30ch] text-hero-text'>
-            {headlineWordsByLine.map(words => <span class='block'>
-              {words.map(({ text, enterIndex }, wordIndex) => {
-                const accentWord = text.replace(/[^\w]/g, '');
-                const isAccent = headlineAccentWords.has(accentWord.toLowerCase());
+            {
+              headlineWordsByLine.map(words => (
+                <span class='block'>
+                  {words.map(({ text, enterIndex }, wordIndex) => {
+                    const accentWord = text.replace(/[^\w]/g, '');
+                    const isAccent = headlineAccentWords.has(accentWord.toLowerCase());
 
-                return (
-                  <>
-                    {wordIndex > 0 ? ' ' : ''}
-                    <span class='hero-enter hero-enter--word inline-block' style={`--hero-enter-i: ${enterIndex}`}>
-                      {isAccent ? (
-                        <HeroHeadlineAccent client:media='(hover: hover) and (pointer: fine)' word={accentWord} />
-                      ) : (
-                        text
-                      )}
-                    </span>
-                  </>
-                );
-              })}
-            </span>)}
+                    return (
+                      <>
+                        {wordIndex > 0 ? ' ' : ''}
+                        <span class='hero-enter hero-enter--word inline-block' style={`--hero-enter-i: ${enterIndex}`}>
+                          {isAccent ? (
+                            <HeroHeadlineAccent client:media='(hover: hover) and (pointer: fine)' word={accentWord} />
+                          ) : (
+                            text
+                          )}
+                        </span>
+                      </>
+                    );
+                  })}
+                </span>
+              ))
+            }
           </h1>
           <p
             class='hero-intro type-ui hero-enter hero-enter--intro m-0 max-w-[52ch] text-pretty sm:max-w-[56ch]'
