@@ -13,9 +13,9 @@ const workImageSizes = `(max-width: ${breakpointRem.md}) calc(min(56vh, 28rem) *
 async function optimizeCoverImage(src: ImageMetadata): Promise<SelectedWorkImage> {
   const options = {
     src,
-    layout: 'constrained' as const,
-    fit: 'cover' as const,
+    widths: [480, 640, 800, 1024, 1280],
     sizes: workImageSizes,
+    fit: 'cover' as const,
   };
 
   const [avif, webp, fallback] = await Promise.all([

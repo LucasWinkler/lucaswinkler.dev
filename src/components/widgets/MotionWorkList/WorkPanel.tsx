@@ -305,7 +305,7 @@ export const WorkPanel = memo(function WorkPanel({ item, flexGrow, index }: Work
                       href={item.url}
                       target='_blank'
                       rel='noopener noreferrer'
-                      aria-label={`${item.brand} (opens in new tab)`}>
+                      aria-label={`${item.brand} ${item.domain} (opens in new tab)`}>
                       <span>{item.brand}</span>
                       <span className='type-caption text-white/92 underline-offset-2 no-underline transition-[color,text-decoration-color] duration-(--duration-quick) ease-(--ease-out) group-hover:text-white group-hover:underline group-focus-visible:text-white group-focus-visible:underline'>
                         {item.domain}
