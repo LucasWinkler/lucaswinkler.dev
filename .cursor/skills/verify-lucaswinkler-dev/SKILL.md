@@ -31,7 +31,7 @@ Cloud Agents: repo bootstrap lives in [`.cursor/environment.json`](../../environ
 
 ## Launch
 
-From the repo root (Node 24.x, pnpm available):
+From the repo root (Node 26.x, pnpm available):
 
 ```bash
 SKILL=.cursor/skills/verify-lucaswinkler-dev

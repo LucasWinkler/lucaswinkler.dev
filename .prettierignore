@@ -3,3 +3,4 @@ node_modules
 .github
 .cursor
 .fallow
+pnpm-lock.yaml

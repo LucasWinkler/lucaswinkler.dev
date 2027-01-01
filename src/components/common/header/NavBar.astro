@@ -39,34 +39,26 @@ const menuLinks = [
 
     <nav aria-label='Primary' class='site-header__nav site-header__nav--desktop shrink-0'>
       <ul class='site-header__nav-list m-0 flex shrink-0 list-none items-stretch p-0'>
-        {
-          navItems.map(item => (
-            <li class='shrink-0'>
-              <a href={item.href} class={headerLinkClass}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-        {
-          contactLinks.map(link => {
-            const isExternal = link.href.startsWith('http');
-            const ariaLabel = isExternal ? `${link.label} (opens in new tab)` : link.label;
+        {navItems.map(item => <li class='shrink-0'>
+          <a href={item.href} class={headerLinkClass}>
+            {item.label}
+          </a>
+        </li>)}
+        {contactLinks.map(link => {
+          const isExternal = link.href.startsWith('http');
+          const ariaLabel = isExternal ? `${link.label} (opens in new tab)` : link.label;
 
-            return (
-              <li class='shrink-0'>
-                <a
-                  href={link.href}
-                  class={headerIconLinkClass}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                  aria-label={ariaLabel}>
-                  {link.label === 'Email' ? <IconEmail /> : <IconGitHub />}
-                </a>
-              </li>
-            );
-          })
-        }
+          return <li class='shrink-0'>
+            <a
+              href={link.href}
+              class={headerIconLinkClass}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+              aria-label={ariaLabel}>
+              {link.label === 'Email' ? <IconEmail /> : <IconGitHub />}
+            </a>
+          </li>;
+        })}
       </ul>
     </nav>
 
@@ -88,24 +80,20 @@ const menuLinks = [
   </div>
   <nav id={menuPanelId} class='site-header__menu-panel t-dropdown' data-origin='top-right' aria-label='Site navigation'>
     <ul class='site-header__menu-list m-0 list-none p-0'>
-      {
-        menuLinks.map(link => {
-          const isExternal = link.href.startsWith('http');
+      {menuLinks.map(link => {
+        const isExternal = link.href.startsWith('http');
 
-          return (
-            <li>
-              <a
-                href={link.href}
-                class={headerMenuLinkClass}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                aria-label={isExternal ? `${link.label} (opens in new tab)` : undefined}>
-                {link.label}
-              </a>
-            </li>
-          );
-        })
-      }
+        return <li>
+          <a
+            href={link.href}
+            class={headerMenuLinkClass}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            aria-label={isExternal ? `${link.label} (opens in new tab)` : undefined}>
+            {link.label}
+          </a>
+        </li>;
+      })}
     </ul>
   </nav>
 </div>

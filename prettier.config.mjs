@@ -9,6 +9,7 @@ export default {
   arrowParens: 'avoid',
   bracketSameLine: true,
   htmlWhitespaceSensitivity: 'ignore',
+  astroCompressHTML: true,
   overrides: [
     {
       files: '*.astro',
