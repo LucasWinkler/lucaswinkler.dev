@@ -39,7 +39,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 ## Features
 
 - [Home hero](./home-hero.md) — landing brand, headline, hero media, skip link.
-- [Primary navigation](./primary-nav.md) — Work/Experience anchors, icon links, mobile menu.
-- [Selected work](./selected-work.md) — work panels expand and expose external project links.
-- [Contact](./contact.md) — email and GitHub from the contact section and footer.
-- [Not found (404)](./not-found.md) — unknown routes show the 404 hero and return home.
+- [Primary navigation](./primary-nav.md) — Work/Experience anchors, icon links, mobile menu, sticky header.
+- [Selected work](./selected-work.md) — desktop click/keyboard expand plus mobile always-expanded regions.
+- [Contact](./contact.md) — email and GitHub from contact band, header/menu icons, and footer.
+- [Not found (404)](./not-found.md) — unknown routes show the 404 hero; return via CTA or brand.

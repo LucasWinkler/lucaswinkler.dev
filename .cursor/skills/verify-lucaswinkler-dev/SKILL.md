@@ -88,7 +88,7 @@ Harness recipe (real handles from this repo):
 | Brand | `#site-header-hero a.site-header__brand` text `Lucas Winkler` |
 | Hero | `#hero` / `#hero-heading` |
 | Skip link | role `link` name `Skip to content` → focuses `#hero-heading` |
-| Primary nav | `#site-header-hero nav[aria-label="Primary"]` links `Work` (`/#selected-work`), `Experience` (`/#experience`) |
+| Primary nav | `#site-header-hero nav[aria-label="Primary"]` links `Work` / `Experience` (smooth-scroll; hash cleared — assert section-in-view / `aria-current`) |
 | Icon links | `aria-label` `Email` / `GitHub (opens in new tab)` |
 | Mobile menu | `#site-header-hero button.site-header__menu-toggle` (sr-only name `Menu`), panel `#site-header-menu-hero` |
 | Selected Work | `#selected-work` / `#selected-work-heading`; collapsed panel role `button` name `Show GolfNorth International details`; expanded role `region` |

@@ -1,13 +1,13 @@
 # Not found (404)
 
-Unknown paths render the portfolio 404 hero (“This page isn't one of them.”) with a `Back to homepage` CTA that returns the visitor to `/`.
+Unknown paths render the portfolio 404 hero (“This page isn't one of them.”) with a `Back to homepage` CTA and a header brand link that returns the visitor to `/`.
 
 ## Sub-features
 
 - `404-hero` shows `#error-heading` on an unknown path.
 - `404-status` is served by the Astro/Vite dev server for missing routes (status may be 404).
 - `404-home-cta` navigates back to `/` via role `link` name `Back to homepage`.
-- `404-brand` keeps header brand navigation available (`Lucas Winkler`).
+- `404-brand` keeps header brand navigation available (`Lucas Winkler` with `href="/"`).
 
 ## How to get to it (user POV)
 
@@ -22,10 +22,11 @@ Preconditions:
 
 - **Open missing path.** `page.goto('$VERIFY_BASE_URL/this-page-does-not-exist')`.
 - **Read heading.** `#error-heading` is visible and includes `This page isn't one of them.` (sr-only prefix may include `Page not found.`).
-- **Return home.** Click role `link` name `Back to homepage`. Pathname becomes `/` and `#hero-heading` is visible.
-- **Proof.** Run `node scripts/drive.mjs not-found`. Artifacts `01-404.png` and `02-back-home.png` show both states; `result.json` records status, heading, and `finalPath: "/"`.
+- **Brand home.** Assert `#site-header-hero a.site-header__brand` has `href="/"` (not `/#hero`), click it, and wait for `/` with `#hero-heading` visible.
+- **CTA home.** Re-open the missing path and click role `link` name `Back to homepage`. Pathname becomes `/` and `#hero-heading` is visible.
+- **Proof.** Run `node scripts/drive.mjs not-found`. Artifacts show the 404 state plus both return paths; `result.json` records status, heading, `brandHref`, and `finalPath: "/"`.
 
 ## Gotchas
 
-- In static production hosting, unknown paths depend on the host’s SPA/404 fallback (`vercel.json`). Local `astro dev` is the verification target for this skill.
+- Local `astro dev` is the verification target for this skill. Production on Vercel also serves the custom 404 (HTTP 404 + `#error-heading`) for unknown paths; probe live only as a read-only extra check.
 - The 404 layout sets brand href to `/` (not `/#hero`); do not reuse the homepage brand href assertion blindly.

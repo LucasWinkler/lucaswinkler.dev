@@ -1,12 +1,13 @@
 # Contact
 
-Contact lets a visitor reach Lucas by email or open the public GitHub profile from the contact band and again from the footer.
+Contact lets a visitor reach Lucas by email or open the public GitHub profile from the contact band, header Primary/Menu icons, and the footer.
 
 ## Sub-features
 
 - `contact-section` shows `#contact` with the reach-me copy.
 - `contact-email` links to `mailto:hello@lucaswinkler.dev`.
 - `contact-github` links to `https://github.com/lucaswinkler` with name `GitHub (opens in new tab)`.
+- `contact-header` exposes the same destinations from Primary (desktop) and Menu (mobile).
 - `contact-footer` mirrors Work/Experience/Email/GitHub inside `nav` labeled `Footer`.
 
 ## How to get to it (user POV)
@@ -21,11 +22,12 @@ Preconditions:
 
 - Doctor is OK at `$VERIFY_BASE_URL`.
 
-- **Open contact.** `page.goto('$VERIFY_BASE_URL/#contact')` and wait for `#contact`.
-- **Email.** Assert `#contact a[href="mailto:hello@lucaswinkler.dev"]` is visible (link text includes `email`).
-- **GitHub.** Assert `#contact a[aria-label="GitHub (opens in new tab)"]` has the GitHub href above.
-- **Footer mirror.** Scroll `footer[aria-label="Site footer"] nav[aria-label="Footer"]` and confirm the same GitHub aria-label/href.
-- **Proof.** Run `node scripts/drive.mjs contact`. Screenshots `01-contact-section.png` and `02-footer-links.png` plus `result.json` href fields prove the destinations.
+- **Hash entry.** `page.goto('$VERIFY_BASE_URL/#contact')` and wait for `#contact`. Assert `#contact a[href="mailto:hello@lucaswinkler.dev"]` and `#contact a[aria-label="GitHub (opens in new tab)"]`.
+- **Scroll entry.** From `/`, scroll `#contact` into view and confirm the same mailto/GitHub destinations.
+- **Primary icons.** On desktop `/`, assert hero Primary Email/GitHub hrefs without navigating away.
+- **Menu icons.** On mobile `/`, open Menu and assert Email/GitHub hrefs in `#site-header-menu-hero`.
+- **Footer row.** On desktop, scroll `footer[aria-label="Site footer"] nav[aria-label="Footer"]` and assert Work (`/#selected-work`), Experience (`/#experience`), Email, and GitHub hrefs.
+- **Proof.** Run `node scripts/drive.mjs contact`. Screenshots cover hash, scroll, header, menu, and footer; `result.json` records every href.
 
 ## Gotchas
 

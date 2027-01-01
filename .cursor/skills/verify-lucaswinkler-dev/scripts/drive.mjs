@@ -19,6 +19,9 @@ const HELPERS_DIR = path.join(SKILL_ROOT, 'helpers');
 
 const require = createRequire(path.join(HELPERS_DIR, 'package.json'));
 
+const DESKTOP = { width: 1280, height: 900 };
+const MOBILE = { width: 390, height: 844 };
+
 function loadPlaywright() {
   try {
     return require('playwright');
@@ -31,7 +34,11 @@ function loadPlaywright() {
 }
 
 function parseArgs(argv) {
-  const args = { feature: null, baseUrl: process.env.VERIFY_BASE_URL || 'http://127.0.0.1:4321', evidenceDir: process.env.VERIFY_EVIDENCE_DIR || path.join(SKILL_ROOT, 'artifacts') };
+  const args = {
+    feature: null,
+    baseUrl: process.env.VERIFY_BASE_URL || 'http://127.0.0.1:4321',
+    evidenceDir: process.env.VERIFY_EVIDENCE_DIR || path.join(SKILL_ROOT, 'artifacts'),
+  };
   const rest = [...argv];
   while (rest.length) {
     const token = rest.shift();
@@ -92,6 +99,79 @@ async function writeEvidence(evidenceDir, feature, payload) {
   return { dir, jsonPath };
 }
 
+async function shot(page, evidenceDir, feature, name) {
+  const filePath = path.join(evidenceDir, feature, name);
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await page.screenshot({ path: filePath, fullPage: false });
+  return filePath;
+}
+
+/**
+ * In-page nav clicks are handled by src/lib/smooth-anchor-scroll.ts:
+ * preventDefault → scrollIntoView → history.replaceState clears the hash.
+ * Assert section visibility / aria-current, never waitForURL(#hash) after those clicks.
+ */
+async function waitForSectionInView(page, sectionId) {
+  await page.waitForFunction(id => {
+    const el = document.getElementById(id);
+    if (!el) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.top < window.innerHeight && rect.bottom > 0;
+  }, sectionId);
+}
+
+async function waitForNavCurrent(page, scopeSelector, label) {
+  await page.waitForFunction(
+    ({ scopeSelector: scope, label: name }) => {
+      const root = document.querySelector(scope);
+      if (!root) {
+        return false;
+      }
+      return [...root.querySelectorAll('a')].some(
+        anchor => anchor.textContent?.trim() === name && anchor.getAttribute('aria-current') === 'location',
+      );
+    },
+    { scopeSelector, label },
+  );
+}
+
+async function revealStickyHeader(page) {
+  await page.evaluate(() => {
+    const experience = document.getElementById('experience');
+    experience?.scrollIntoView({ block: 'start' });
+  });
+  await page.waitForFunction(() => {
+    const sticky = document.getElementById('site-header-sticky');
+    return sticky?.dataset.visible === 'true' && !sticky.hasAttribute('inert');
+  });
+}
+
+async function activeMenuHandles(page) {
+  const stickyVisible = await page.evaluate(
+    () => document.getElementById('site-header-sticky')?.dataset.visible === 'true',
+  );
+  const root = stickyVisible ? '#site-header-sticky' : '#site-header-hero';
+  const panelId = stickyVisible ? '#site-header-menu-sticky' : '#site-header-menu-hero';
+  return {
+    stickyVisible,
+    toggle: page.locator(`${root} button.site-header__menu-toggle`),
+    panel: page.locator(panelId),
+    root,
+  };
+}
+
+async function openActiveMenu(page) {
+  const handles = await activeMenuHandles(page);
+  await handles.toggle.click();
+  await page.waitForFunction(root => {
+    const toggle = document.querySelector(`${root} button.site-header__menu-toggle`);
+    return toggle?.getAttribute('aria-expanded') === 'true';
+  }, handles.root);
+  return handles;
+}
+
 async function driveHomeHero(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -111,20 +191,14 @@ async function driveHomeHero(page, baseUrl, evidenceDir) {
     throw new Error(`Unexpected brand text: ${brandText}`);
   }
 
-  const heroImage = page.locator('[data-hero-image]');
-  await heroImage.waitFor({ state: 'attached' });
-
-  const beforeShot = path.join(evidenceDir, 'home-hero', '01-hero.png');
-  await mkdir(path.dirname(beforeShot), { recursive: true });
-  await page.screenshot({ path: beforeShot, fullPage: false });
+  await page.locator('[data-hero-image]').waitFor({ state: 'attached' });
+  const beforeShot = await shot(page, evidenceDir, 'home-hero', '01-hero.png');
 
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await skip.focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'hero-heading');
-
-  const afterShot = path.join(evidenceDir, 'home-hero', '02-after-skip-link.png');
-  await page.screenshot({ path: afterShot, fullPage: false });
+  const afterShot = await shot(page, evidenceDir, 'home-hero', '02-after-skip-link.png');
 
   return {
     feature: 'home-hero',
@@ -142,146 +216,337 @@ async function driveHomeHero(page, baseUrl, evidenceDir) {
 
 async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  const screenshots = [];
+  await page.setViewportSize(DESKTOP);
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
-  const workLink = page.locator('#site-header-hero nav[aria-label="Primary"] a.site-header__link', {
-    hasText: 'Work',
-  });
-  await workLink.click();
-  await page.waitForURL(/#selected-work/);
+  const heroPrimary = page.locator('#site-header-hero nav[aria-label="Primary"]');
+
+  // Desktop Primary Work / Experience (smooth-scroll clears hash)
+  await heroPrimary.locator('a.site-header__link', { hasText: 'Work' }).click();
+  await waitForSectionInView(page, 'selected-work');
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
-  const workShot = path.join(evidenceDir, 'primary-nav', '01-after-work-nav.png');
-  await mkdir(path.dirname(workShot), { recursive: true });
-  await page.screenshot({ path: workShot, fullPage: false });
+  await waitForNavCurrent(page, '#site-header-sticky', 'Work');
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '01-desktop-work.png'));
 
-  const experienceLink = page.locator('#site-header-hero nav[aria-label="Primary"] a.site-header__link', {
-    hasText: 'Experience',
-  });
-  await experienceLink.click();
-  await page.waitForURL(/#experience/);
+  await page.locator('#site-header-sticky nav[aria-label="Primary"] a.site-header__link', { hasText: 'Experience' }).click();
+  await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
-  const expShot = path.join(evidenceDir, 'primary-nav', '02-after-experience-nav.png');
-  await page.screenshot({ path: expShot, fullPage: false });
+  await waitForNavCurrent(page, '#site-header-sticky', 'Experience');
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '02-desktop-experience.png'));
 
-  // Mobile menu path
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Desktop Primary Email / GitHub icons
+  const heroEmail = heroPrimary.getByRole('link', { name: 'Email' });
+  const heroGithub = heroPrimary.getByRole('link', { name: 'GitHub (opens in new tab)' });
+  const heroEmailHref = await heroEmail.getAttribute('href');
+  const heroGithubHref = await heroGithub.getAttribute('href');
+  if (heroEmailHref !== 'mailto:hello@lucaswinkler.dev') {
+    throw new Error(`Unexpected hero Email href: ${heroEmailHref}`);
+  }
+  if (heroGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Unexpected hero GitHub href: ${heroGithubHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '03-desktop-icons.png'));
+
+  // Sticky header after scrolling past the hero
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-  const menuToggle = page.locator('#site-header-hero button.site-header__menu-toggle');
-  await menuToggle.click();
-  await page.waitForFunction(() => {
-    const toggle = document.querySelector('#site-header-hero button.site-header__menu-toggle');
-    return toggle?.getAttribute('aria-expanded') === 'true';
-  });
-  const menuShot = path.join(evidenceDir, 'primary-nav', '03-mobile-menu-open.png');
-  await page.screenshot({ path: menuShot, fullPage: false });
+  await revealStickyHeader(page);
+  const stickyPrimary = page.locator('#site-header-sticky nav[aria-label="Primary"]');
+  await stickyPrimary.locator('a.site-header__link', { hasText: 'Work' }).click();
+  await waitForSectionInView(page, 'selected-work');
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  await waitForNavCurrent(page, '#site-header-sticky', 'Work');
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '04-sticky-work.png'));
 
-  const menuWork = page.locator('#site-header-menu-hero a.site-header__menu-link', { hasText: 'Work' });
-  await menuWork.click();
-  await page.waitForURL(/#selected-work/);
-  await page.waitForFunction(() => {
-    const toggle = document.querySelector('#site-header-hero button.site-header__menu-toggle');
+  await stickyPrimary.locator('a.site-header__link', { hasText: 'Experience' }).click();
+  await waitForSectionInView(page, 'experience');
+  await page.locator('#experience-heading').waitFor({ state: 'visible' });
+  await waitForNavCurrent(page, '#site-header-sticky', 'Experience');
+  const stickyEmailHref = await stickyPrimary.getByRole('link', { name: 'Email' }).getAttribute('href');
+  const stickyGithubHref = await stickyPrimary
+    .getByRole('link', { name: 'GitHub (opens in new tab)' })
+    .getAttribute('href');
+  if (stickyEmailHref !== 'mailto:hello@lucaswinkler.dev' || stickyGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Sticky icon hrefs mismatch: email=${stickyEmailHref} github=${stickyGithubHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '05-sticky-experience.png'));
+
+  // Mobile menu: Work, Experience, Email, GitHub
+  await page.setViewportSize(MOBILE);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  let menu = await openActiveMenu(page);
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '06-mobile-menu-open.png'));
+
+  const menuEmailHref = await menu.panel.getByRole('link', { name: 'Email' }).getAttribute('href');
+  const menuGithubHref = await menu.panel
+    .getByRole('link', { name: 'GitHub (opens in new tab)' })
+    .getAttribute('href');
+  if (menuEmailHref !== 'mailto:hello@lucaswinkler.dev' || menuGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Mobile menu icon hrefs mismatch: email=${menuEmailHref} github=${menuGithubHref}`);
+  }
+
+  await menu.panel.locator('a.site-header__menu-link', { hasText: 'Experience' }).click();
+  await page.waitForFunction(root => {
+    const toggle = document.querySelector(`${root} button.site-header__menu-toggle`);
     return toggle?.getAttribute('aria-expanded') === 'false';
-  });
+  }, menu.root);
+  await waitForSectionInView(page, 'experience');
+  await page.locator('#experience-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '07-mobile-menu-experience.png'));
+
+  // After scrolling to Experience, sticky owns the chrome — reopen via the active menu.
+  menu = await openActiveMenu(page);
+  await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
+  await page.waitForFunction(root => {
+    const toggle = document.querySelector(`${root} button.site-header__menu-toggle`);
+    return toggle?.getAttribute('aria-expanded') === 'false';
+  }, menu.root);
+  await waitForSectionInView(page, 'selected-work');
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '08-mobile-menu-work.png'));
+
+  // Sticky mobile menu after scrolling past hero (explicit sticky path)
+  await revealStickyHeader(page);
+  menu = await openActiveMenu(page);
+  if (!menu.stickyVisible) {
+    throw new Error('Expected sticky menu after revealStickyHeader');
+  }
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '09-sticky-mobile-menu.png'));
+  await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
+  await waitForSectionInView(page, 'selected-work');
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
 
   return {
     feature: 'primary-nav',
-    action: 'Clicked Primary Work/Experience links and opened mobile Menu → Work',
+    action:
+      'Covered desktop Primary Work/Experience/icons, sticky header nav, mobile Menu Work/Experience/icons, and sticky mobile Menu → Work',
     observed: {
       finalUrl: page.url(),
-      menuExpanded: await menuToggle.getAttribute('aria-expanded'),
+      finalHash: await page.evaluate(() => location.hash),
       selectedWorkVisible: await page.locator('#selected-work-heading').isVisible(),
+      heroEmailHref,
+      heroGithubHref,
+      stickyEmailHref,
+      stickyGithubHref,
+      menuEmailHref,
+      menuGithubHref,
       consoleErrors: errors,
     },
-    screenshots: [workShot, expShot, menuShot],
+    screenshots,
   };
 }
 
 async function driveSelectedWork(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  const screenshots = [];
+
+  // Entry point: Primary Work link (smooth-scroll; hash cleared on purpose)
+  await page.setViewportSize(DESKTOP);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await page.locator('#site-header-hero nav[aria-label="Primary"] a.site-header__link', { hasText: 'Work' }).click();
+  await waitForSectionInView(page, 'selected-work');
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '01-via-primary-work.png'));
+
+  // Entry point: direct hash
   await page.goto(`${baseUrl}/#selected-work`, { waitUntil: 'networkidle' });
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
 
-  // Tee On starts expanded on desktop; activate GolfNorth via its collapsed button label.
+  // Desktop click activation
   const golfNorthButton = page.getByRole('button', { name: 'Show GolfNorth International details' });
   await golfNorthButton.scrollIntoViewIfNeeded();
-  const beforeShot = path.join(evidenceDir, 'selected-work', '01-before-activate.png');
-  await mkdir(path.dirname(beforeShot), { recursive: true });
-  await page.screenshot({ path: beforeShot, fullPage: false });
-
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '02-desktop-before-click.png'));
   await golfNorthButton.click();
-  const expandedRegion = page.getByRole('region', { name: 'GolfNorth International' });
-  await expandedRegion.waitFor({ state: 'visible' });
+  const golfRegion = page.getByRole('region', { name: 'GolfNorth International' });
+  await golfRegion.waitFor({ state: 'visible' });
   const live = page.locator('#selected-work .sr-only[aria-live="polite"]');
   await page.waitForFunction(
     el => (el?.textContent || '').includes('GolfNorth International details expanded'),
     await live.elementHandle(),
   );
+  const clickHref = await golfRegion
+    .getByRole('link', { name: 'GolfNorth International (opens in new tab)' })
+    .getAttribute('href');
+  if (clickHref !== 'https://golfnorthinternational.com') {
+    throw new Error(`Unexpected GolfNorth href after click: ${clickHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '03-desktop-after-click.png'));
 
-  const external = expandedRegion.getByRole('link', { name: 'GolfNorth International (opens in new tab)' });
-  await external.waitFor({ state: 'visible' });
-  const href = await external.getAttribute('href');
-  if (href !== 'https://golfnorthinternational.com') {
-    throw new Error(`Unexpected GolfNorth href: ${href}`);
+  // Desktop keyboard activation (Enter on collapsed panel)
+  const nineForeButton = page.getByRole('button', { name: 'Show 9Fore Distributing details' });
+  await nineForeButton.focus();
+  await page.keyboard.press('Enter');
+  const nineForeRegion = page.getByRole('region', { name: '9Fore Distributing' });
+  await nineForeRegion.waitFor({ state: 'visible' });
+  await page.waitForFunction(
+    el => (el?.textContent || '').includes('9Fore Distributing details expanded'),
+    await live.elementHandle(),
+  );
+  const keyboardHref = await nineForeRegion
+    .getByRole('link', { name: '9Fore Distributing (opens in new tab)' })
+    .getAttribute('href');
+  if (keyboardHref !== 'https://9fore.ca') {
+    throw new Error(`Unexpected 9Fore href after keyboard activate: ${keyboardHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '04-desktop-keyboard.png'));
+
+  // Mobile: panels are always regions; scroll the horizontal list
+  await page.setViewportSize(MOBILE);
+  await page.goto(`${baseUrl}/#selected-work`, { waitUntil: 'networkidle' });
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+
+  const showButtons = page.getByRole('button', { name: /Show .+ details/ });
+  const showButtonCount = await showButtons.count();
+  if (showButtonCount !== 0) {
+    throw new Error(`Expected no collapsed Show-details buttons on mobile, found ${showButtonCount}`);
   }
 
-  const afterShot = path.join(evidenceDir, 'selected-work', '02-golfnorth-expanded.png');
-  await page.screenshot({ path: afterShot, fullPage: false });
+  const brands = [
+    { name: 'Tee On', href: 'https://www.teeon.com' },
+    { name: 'GolfNorth International', href: 'https://golfnorthinternational.com' },
+    { name: '9Fore Distributing', href: 'https://9fore.ca' },
+    { name: 'EventCaddy', href: 'https://www.eventcaddy.com' },
+  ];
+
+  for (const brand of brands) {
+    const region = page.getByRole('region', { name: brand.name });
+    await region.scrollIntoViewIfNeeded();
+    await region.waitFor({ state: 'visible' });
+    const href = await region.getByRole('link', { name: `${brand.name} (opens in new tab)` }).getAttribute('href');
+    if (href !== brand.href) {
+      throw new Error(`Mobile ${brand.name} href mismatch: ${href}`);
+    }
+  }
+
+  // Scroll the work list to the last panel for proof of horizontal browse
+  await page.evaluate(() => {
+    const list = document.querySelector('#selected-work .work-list');
+    if (list) {
+      list.scrollLeft = list.scrollWidth;
+    }
+  });
+  await page.getByRole('region', { name: 'EventCaddy' }).waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '05-mobile-regions.png'));
 
   return {
     feature: 'selected-work',
-    action: 'Activated GolfNorth International work panel from Selected Work',
+    action:
+      'Entered via Primary Work and /#selected-work; desktop click + Enter activation; mobile always-expanded regions with horizontal scroll',
     observed: {
+      clickHref,
+      keyboardHref,
+      mobileShowButtonCount: showButtonCount,
       liveMessage: (await live.innerText()).trim(),
-      href,
       consoleErrors: errors,
     },
-    screenshots: [beforeShot, afterShot],
+    screenshots,
   };
 }
 
 async function driveContact(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
-  await page.setViewportSize({ width: 1280, height: 900 });
+  const screenshots = [];
+  await page.setViewportSize(DESKTOP);
+
+  // Entry: direct hash
   await page.goto(`${baseUrl}/#contact`, { waitUntil: 'networkidle' });
   await page.locator('#contact').waitFor({ state: 'visible' });
-
   const email = page.locator('#contact a[href="mailto:hello@lucaswinkler.dev"]');
   await email.waitFor({ state: 'visible' });
   const github = page.locator('#contact a[aria-label="GitHub (opens in new tab)"]');
   await github.waitFor({ state: 'visible' });
   const githubHref = await github.getAttribute('href');
   if (githubHref !== 'https://github.com/lucaswinkler') {
-    throw new Error(`Unexpected GitHub href: ${githubHref}`);
+    throw new Error(`Unexpected contact GitHub href: ${githubHref}`);
   }
+  screenshots.push(await shot(page, evidenceDir, 'contact', '01-contact-hash.png'));
 
-  const shot = path.join(evidenceDir, 'contact', '01-contact-section.png');
-  await mkdir(path.dirname(shot), { recursive: true });
-  await page.screenshot({ path: shot, fullPage: false });
+  // Entry: scroll from top of homepage
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await page.locator('#contact').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'contact', '02-contact-scrolled.png'));
 
-  // Footer mirrors contact destinations
-  const footerGithub = page.locator('footer[aria-label="Site footer"] nav[aria-label="Footer"] a[aria-label="GitHub (opens in new tab)"]');
-  await footerGithub.scrollIntoViewIfNeeded();
-  const footerShot = path.join(evidenceDir, 'contact', '02-footer-links.png');
-  await page.screenshot({ path: footerShot, fullPage: false });
+  // Entry: desktop Primary header Email / GitHub destinations
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  const primary = page.locator('#site-header-hero nav[aria-label="Primary"]');
+  const headerEmailHref = await primary.getByRole('link', { name: 'Email' }).getAttribute('href');
+  const headerGithubHref = await primary
+    .getByRole('link', { name: 'GitHub (opens in new tab)' })
+    .getAttribute('href');
+  if (headerEmailHref !== 'mailto:hello@lucaswinkler.dev' || headerGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Primary header contact hrefs mismatch: ${headerEmailHref} / ${headerGithubHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'contact', '03-header-primary-icons.png'));
+
+  // Entry: mobile Menu Email / GitHub
+  await page.setViewportSize(MOBILE);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await page.locator('#site-header-hero button.site-header__menu-toggle').click();
+  await page.waitForFunction(() => {
+    const toggle = document.querySelector('#site-header-hero button.site-header__menu-toggle');
+    return toggle?.getAttribute('aria-expanded') === 'true';
+  });
+  const menu = page.locator('#site-header-menu-hero');
+  const menuEmailHref = await menu.getByRole('link', { name: 'Email' }).getAttribute('href');
+  const menuGithubHref = await menu.getByRole('link', { name: 'GitHub (opens in new tab)' }).getAttribute('href');
+  if (menuEmailHref !== 'mailto:hello@lucaswinkler.dev' || menuGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Menu contact hrefs mismatch: ${menuEmailHref} / ${menuGithubHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'contact', '04-mobile-menu-contact.png'));
+
+  // Entry: footer row
+  await page.setViewportSize(DESKTOP);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  const footerNav = page.locator('footer[aria-label="Site footer"] nav[aria-label="Footer"]');
+  await footerNav.scrollIntoViewIfNeeded();
+  const footerEmailHref = await footerNav.getByRole('link', { name: 'Email' }).getAttribute('href');
+  const footerGithubHref = await footerNav
+    .getByRole('link', { name: 'GitHub (opens in new tab)' })
+    .getAttribute('href');
+  const footerWorkHref = await footerNav.getByRole('link', { name: 'Work' }).getAttribute('href');
+  const footerExperienceHref = await footerNav.getByRole('link', { name: 'Experience' }).getAttribute('href');
+  if (footerEmailHref !== 'mailto:hello@lucaswinkler.dev' || footerGithubHref !== 'https://github.com/lucaswinkler') {
+    throw new Error(`Footer contact hrefs mismatch: ${footerEmailHref} / ${footerGithubHref}`);
+  }
+  if (footerWorkHref !== '/#selected-work' || footerExperienceHref !== '/#experience') {
+    throw new Error(`Footer section hrefs mismatch: ${footerWorkHref} / ${footerExperienceHref}`);
+  }
+  screenshots.push(await shot(page, evidenceDir, 'contact', '05-footer-links.png'));
 
   return {
     feature: 'contact',
-    action: 'Opened #contact and inspected email + GitHub destinations (contact + footer)',
+    action: 'Covered /#contact, scroll-to-contact, Primary icons, mobile Menu icons, and footer row',
     observed: {
       emailHref: await email.getAttribute('href'),
       githubHref,
-      footerGithubHref: await footerGithub.getAttribute('href'),
+      headerEmailHref,
+      headerGithubHref,
+      menuEmailHref,
+      menuGithubHref,
+      footerEmailHref,
+      footerGithubHref,
+      footerWorkHref,
+      footerExperienceHref,
       consoleErrors: errors,
     },
-    screenshots: [shot, footerShot],
+    screenshots,
   };
 }
 
 async function driveNotFound(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
+  const screenshots = [];
   await page.setViewportSize({ width: 1280, height: 800 });
+
+  // Preconditions: healthy /
+  const home = await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  if (home?.status() !== 200) {
+    throw new Error(`Expected homepage HTTP 200 before 404 drive, got ${home?.status()}`);
+  }
+
   const response = await page.goto(`${baseUrl}/this-page-does-not-exist`, { waitUntil: 'networkidle' });
   const status = response?.status() ?? null;
 
@@ -290,31 +555,45 @@ async function driveNotFound(page, baseUrl, evidenceDir) {
   if (!heading.includes("This page isn't one of them")) {
     throw new Error(`Unexpected 404 heading: ${heading}`);
   }
+  screenshots.push(await shot(page, evidenceDir, 'not-found', '01-404.png'));
 
-  const beforeShot = path.join(evidenceDir, 'not-found', '01-404.png');
-  await mkdir(path.dirname(beforeShot), { recursive: true });
-  await page.screenshot({ path: beforeShot, fullPage: false });
+  // Brand entry on 404 layout (href is /, not /#hero)
+  const brand = page.locator('#site-header-hero a.site-header__brand');
+  const brandHref = await brand.getAttribute('href');
+  if (brandHref !== '/') {
+    throw new Error(`Expected 404 brand href "/", got ${brandHref}`);
+  }
+  await brand.click();
+  await page.waitForURL(url => {
+    const u = typeof url === 'string' ? new URL(url) : url;
+    return (u.pathname === '/' || u.pathname === '') && !u.hash;
+  });
+  await page.locator('#hero-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'not-found', '02-via-brand-home.png'));
 
+  // CTA entry: Back to homepage
+  await page.goto(`${baseUrl}/this-page-does-not-exist`, { waitUntil: 'networkidle' });
+  await page.locator('#error-heading').waitFor({ state: 'visible' });
   await page.getByRole('link', { name: 'Back to homepage' }).click();
   await page.waitForURL(url => {
     const u = typeof url === 'string' ? new URL(url) : url;
     return u.pathname === '/' || u.pathname === '';
   });
   await page.locator('#hero-heading').waitFor({ state: 'visible' });
-  const afterShot = path.join(evidenceDir, 'not-found', '02-back-home.png');
-  await page.screenshot({ path: afterShot, fullPage: false });
+  screenshots.push(await shot(page, evidenceDir, 'not-found', '03-via-back-cta.png'));
 
   return {
     feature: 'not-found',
-    action: 'Visited unknown path and clicked Back to homepage',
+    action: 'Visited unknown path; returned home via brand and via Back to homepage CTA',
     observed: {
       status,
       title: await page.title(),
       heading,
+      brandHref,
       finalPath: new URL(page.url()).pathname,
       consoleErrors: errors,
     },
-    screenshots: [beforeShot, afterShot],
+    screenshots,
   };
 }
 
@@ -349,8 +628,8 @@ async function main() {
     });
     console.log(`drive: PASS ${args.feature}`);
     console.log(`evidence: ${jsonPath}`);
-    for (const shot of result.screenshots) {
-      console.log(`screenshot: ${shot}`);
+    for (const shotPath of result.screenshots) {
+      console.log(`screenshot: ${shotPath}`);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
