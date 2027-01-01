@@ -17,6 +17,8 @@ description: >-
 
 Do not modify site `package.json` / lockfile for this skill. Site deps: `pnpm install` at repo root. Browser harness deps install only under `$SKILL/helpers/`.
 
+Cloud Agents: repo bootstrap lives in [`.cursor/environment.json`](../../environment.json) / [`.cursor/install.sh`](../../install.sh) (Node from `.nvmrc`, pnpm `10.33.3`, `pnpm install --frozen-lockfile`, then this skill’s `install-harness.sh`). The env `start` script is empty on purpose so verify can own `127.0.0.1:4321` via `launch.sh` (`pnpm exec astro dev --host 127.0.0.1 --port 4321`).
+
 ## Interview snapshot
 
 | Question | Finding |

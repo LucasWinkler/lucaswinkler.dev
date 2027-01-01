@@ -1,0 +1,4 @@
+{
+  "install": "[ ! -d '/agent/repos/lucaswinkler.dev' ] || cd '/agent/repos/lucaswinkler.dev' || exit $?\nbash .cursor/install.sh",
+  "start": ""
+}
