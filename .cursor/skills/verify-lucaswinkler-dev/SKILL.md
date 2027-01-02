@@ -90,12 +90,12 @@ Harness recipe (real handles from this repo):
 | Brand | `#site-header-hero a.site-header__brand` text `Lucas Winkler` |
 | Hero | `#hero` / `#hero-heading` |
 | Skip link | role `link` name `Skip to content` → focuses `#hero-heading` |
-| Primary nav | `#site-header-hero nav[aria-label="Primary"]` links `Work` / `Experience` (smooth-scroll; hash cleared — assert section-in-view / `aria-current`) |
+| Primary nav | `#site-header-hero nav[aria-label="Primary"]` links `Work` / `Experience` / `Contact` (smooth-scroll; hash cleared — assert section-in-view / `aria-current`) |
 | Icon links | `aria-label` `Email` / `GitHub (opens in new tab)` |
 | Mobile menu | `#site-header-hero button.site-header__menu-toggle` (sr-only name `Menu`), panel `#site-header-menu-hero` |
 | Selected Work | `#selected-work` / `#selected-work-heading`; static articles for Tee On, GolfNorth International, 9Fore Distributing, EventCaddy; visit links `Visit <domain> ↗` |
-| Contact | `#contact` mailto `hello@lucaswinkler.dev`; GitHub `https://github.com/lucaswinkler` |
-| 404 | unknown path → `#error-heading`; role `link` name `Back to homepage` |
+| Contact | `#contact` heading `Contact`; visible mailto `hello@lucaswinkler.dev`; `Copy email`; résumé `/resume.pdf`; GitHub; LinkedIn |
+| 404 | unknown path → `#error-heading` `Page not found`; role `link` name `Back to homepage`; `View work` → `/#selected-work` |
 
 Feature recipes with full journeys live in [`features/`](features/README.md). Prefer those over inventing shortcuts.
 

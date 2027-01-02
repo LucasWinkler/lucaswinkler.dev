@@ -8,6 +8,10 @@ export const experience: ExperienceItem[] = [
     location: 'Kitchener, ON (Hybrid)',
     start: '2026-01',
     end: null,
+    responsibilities: [
+      '[Lucas: 2–3 bullet responsibilities for Software Developer]',
+      '[Lucas: 2–3 bullet responsibilities for Software Developer]',
+    ],
   },
   {
     id: 'cashin',
@@ -16,6 +20,10 @@ export const experience: ExperienceItem[] = [
     location: 'Remote',
     start: '2025-07',
     end: '2025-12',
+    responsibilities: [
+      '[Lucas: 2–3 bullet responsibilities for Full Stack Developer]',
+      '[Lucas: 2–3 bullet responsibilities for Full Stack Developer]',
+    ],
   },
   {
     id: 'skill4skill',
@@ -24,5 +32,9 @@ export const experience: ExperienceItem[] = [
     location: 'Remote',
     start: '2025-04',
     end: '2025-11',
+    responsibilities: [
+      '[Lucas: 2–3 bullet responsibilities for Frontend Developer]',
+      '[Lucas: 2–3 bullet responsibilities for Frontend Developer]',
+    ],
   },
 ];

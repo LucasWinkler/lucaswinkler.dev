@@ -49,10 +49,7 @@ const items: SelectedWorkItem[] = await Promise.all(
 );
 ---
 
-<section
-  id='selected-work'
-  class='py-(--space-section-y) px-(--section-padding-x)'
-  aria-labelledby='selected-work-heading'>
+<section id='selected-work' class='section-block px-(--section-padding-x)' aria-labelledby='selected-work-heading'>
   <div class='section-inner'>
     <div class='section-heading-reveal mb-(--space-section-header)'>
       <header>
@@ -64,11 +61,11 @@ const items: SelectedWorkItem[] = await Promise.all(
 
     <ul class='work-list'>
       {
-        items.map(item => (
+        items.map((item, index) => (
           <li>
             <article class='work-item' aria-labelledby={`work-${item.id}-title`}>
               {item.image ? (
-                <div class='work-item__media'>
+                <a class='work-item__media' href={item.url} tabindex='-1' aria-hidden='true'>
                   <picture>
                     <source srcset={item.image.avifSrcSet} sizes={item.image.sizes} type='image/avif' />
                     <source srcset={item.image.srcSet} sizes={item.image.sizes} type='image/webp' />
@@ -79,11 +76,11 @@ const items: SelectedWorkItem[] = await Promise.all(
                       alt={`${item.brand} website`}
                       width={item.image.width}
                       height={item.image.height}
-                      loading='eager'
+                      loading={index === 0 ? 'eager' : 'lazy'}
                       decoding='async'
                     />
                   </picture>
-                </div>
+                </a>
               ) : null}
 
               <div class='work-item__body'>
@@ -93,7 +90,7 @@ const items: SelectedWorkItem[] = await Promise.all(
                 {item.description ? <p class='work-item__description'>{item.description}</p> : null}
                 <p class='work-item__stack'>{formatWorkTech(item.tech)}</p>
                 <a class='work-item__link' href={item.url} target='_blank' rel='noopener noreferrer'>
-                  Visit {item.domain} ↗
+                  Visit {item.domain} ↗<span class='sr-only'> (opens in new tab)</span>
                 </a>
               </div>
             </article>

@@ -11,12 +11,13 @@ const heroImageOptions = {
   src: heroImage,
   layout: 'full-width' as const,
   fit: 'cover' as const,
+  quality: 40,
 };
 
 const [heroAvif, heroWebp, heroLqip, heroSrc] = await Promise.all([
   getImage({ ...heroImageOptions, format: 'avif' }),
   getImage({ ...heroImageOptions, format: 'webp' }),
-  getImage({ ...heroImageOptions, format: 'webp', width: 128 }),
+  getImage({ ...heroImageOptions, format: 'webp', width: 128, quality: 30 }),
   getImage({ ...heroImageOptions, format: 'webp', width: 960 }),
 ]);
 
@@ -33,9 +34,7 @@ const { width, height } = heroWebp.attributes;
     fetchpriority='high'
   />
 
-  <div class='error-hero-panel relative isolate overflow-hidden'>
-    <HeaderHero brandHref='/' />
-
+  <div class='error-hero-panel relative isolate'>
     <div class='hero-panel__media hero-panel__media--muted absolute inset-0' aria-hidden='true'>
       <div
         class='hero-panel__lqip hero-panel__lqip--muted'
@@ -64,6 +63,8 @@ const { width, height } = heroWebp.attributes;
 
     <div class='texture-noise-overlay pointer-events-none absolute inset-0 z-[2]' aria-hidden='true'></div>
 
+    <HeaderHero brandHref='/' />
+
     <div class='error-hero-panel__content relative z-[3] flex flex-col justify-end px-(--section-padding-x)'>
       <div class='section-inner flex flex-col gap-6'>
         <p class='error-hero__display type-display tabular-nums' aria-hidden='true'>404</p>
@@ -73,11 +74,10 @@ const { width, height } = heroWebp.attributes;
             id='error-heading'
             tabindex='-1'
             class='scroll-anchor type-section-title error-hero__headline m-0 text-balance'>
-            <span class='sr-only'>Page not found.</span>
-            This page isn&apos;t one of them.
+            Page not found
           </h1>
           <p class='type-section-lead error-hero__lead m-0 text-pretty'>
-            The link might be broken, outdated, or mistyped. Head home to see the work that actually shipped.
+            The link may be broken, or the address may be mistyped.
           </p>
         </div>
 
@@ -85,6 +85,7 @@ const { width, height } = heroWebp.attributes;
           <a href='/' class='error-hero__cta type-nav touch-manipulation select-none cursor-pointer'>
             Back to homepage
           </a>
+          <a href='/#selected-work' class='error-hero__secondary type-nav touch-manipulation select-none'>View work</a>
         </div>
       </div>
     </div>

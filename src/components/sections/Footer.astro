@@ -1,5 +1,5 @@
 ---
-import { MotionFooterWordmark } from '@/components/widgets/MotionFooterWordmark';
+import FooterWordmark from '@/components/widgets/FooterWordmark.astro';
 import { footerLinks } from '@/data/footer';
 import { siteName } from '@/data/nav';
 
@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
       </p>
       <nav aria-label='Footer' class='w-full xs:w-auto'>
         <ul
-          class='m-0 flex w-full list-none flex-nowrap items-center justify-between gap-0 p-0 xs:w-auto xs:flex-wrap xs:justify-start xs:gap-x-6 xs:gap-y-3'>
+          class='m-0 flex w-full list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 p-0 xs:w-auto xs:justify-start xs:gap-x-6'>
           {
             footerLinks.map(link => {
               const isExternal = link.href.startsWith('http');
@@ -23,12 +23,12 @@ const year = new Date().getFullYear();
               return (
                 <li>
                   <a
-                    class='type-nav -mx-1 touch-manipulation select-none rounded-sm px-1 py-2 text-text-muted outline-none transition-[color,box-shadow,transform] duration-(--duration-quick) ease-(--ease-out) hover:text-text focus-visible:text-text focus-ring active:scale-(--scale-large)'
+                    class='footer-link type-nav touch-manipulation select-none rounded-sm text-text-muted outline-none transition-[color,box-shadow] duration-(--duration-quick) ease-(--ease-out) hover:text-text focus-visible:text-text focus-ring'
                     href={link.href}
                     target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    aria-label={isExternal ? `${link.label} (opens in new tab)` : undefined}>
+                    rel={isExternal ? 'noopener noreferrer' : undefined}>
                     {link.label}
+                    {isExternal ? <span class='sr-only'> (opens in new tab)</span> : null}
                   </a>
                 </li>
               );
@@ -38,6 +38,29 @@ const year = new Date().getFullYear();
       </nav>
     </div>
 
-    <MotionFooterWordmark client:visible />
+    <div class='footer-wordmark' aria-hidden='true'>
+      <FooterWordmark />
+    </div>
   </div>
 </footer>
+
+<style>
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  .footer-wordmark {
+    width: min(100%, 480px);
+    color: var(--color-text);
+    user-select: none;
+  }
+
+  .footer-wordmark :global(.footer-wordmark__svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

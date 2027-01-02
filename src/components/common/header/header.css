@@ -158,6 +158,9 @@
 }
 
 .site-header__menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   border-radius: var(--radius-header-menu-link);
   padding-inline: 0.75rem;
   outline: none;
@@ -446,11 +449,9 @@
 }
 
 .site-header--hero {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
+  position: relative;
   z-index: 4;
-  padding-top: max(var(--hero-content-inset), calc(env(safe-area-inset-top) + 0.75rem));
+  padding-top: max(20px, calc(env(safe-area-inset-top) + 0.75rem));
   padding-bottom: 0.5rem;
 }
 

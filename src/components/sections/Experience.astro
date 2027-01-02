@@ -1,13 +1,14 @@
 ---
+import './experience.css';
+
 import { education } from '@/data/education';
 import { experience } from '@/data/experience';
 import { formatDateRangeParts, sortReverseChronological, toIsoDate } from '@/lib/experience';
 
 const orderedExperience = sortReverseChronological(experience);
-const eyebrowClass = 'type-eyebrow-label m-0 border-b border-border pb-4 text-text-muted';
 ---
 
-<section id='experience' class='py-(--space-section-y) px-(--section-padding-x)' aria-labelledby='experience-heading'>
+<section id='experience' class='section-block px-(--section-padding-x)' aria-labelledby='experience-heading'>
   <div class='section-inner'>
     <div class='section-heading-reveal mb-(--space-section-header)'>
       <header>
@@ -15,26 +16,33 @@ const eyebrowClass = 'type-eyebrow-label m-0 border-b border-border pb-4 text-te
       </header>
     </div>
 
-    <div class='flex flex-col'>
+    <div class='experience-record'>
       <section>
-        <h3 class={eyebrowClass}>Work</h3>
-        <ul class='m-0 flex list-none flex-col p-0'>
+        <h3 class='experience-record__label'>Work</h3>
+        <ul class='experience-record__list'>
           {
-            orderedExperience.map((item, index) => {
+            orderedExperience.map(item => {
               const { start, end } = formatDateRangeParts(item.start, item.end);
 
               return (
-                <li
-                  class={`flex items-baseline justify-between gap-10 py-(--space-row-y) ${index > 0 ? 'border-t border-border' : ''}`}>
-                  <span class='type-caption m-0 max-w-42 shrink-0 whitespace-nowrap text-text-muted tabular-nums'>
+                <li class='experience-record__row'>
+                  <p class='experience-record__dates'>
                     <time datetime={toIsoDate(item.start)}>{start}</time>
                     {' – '}
                     {item.end ? <time datetime={toIsoDate(item.end)}>{end}</time> : end}
-                  </span>
-                  <div class='min-w-0 flex-1 text-right'>
-                    <p class='type-list-title m-0 text-pretty text-text'>{item.company}</p>
-                    <p class='type-caption m-0 mt-1 text-text-muted'>{item.role}</p>
-                    <p class='type-caption m-0 mt-0.5 text-text-muted'>{item.location}</p>
+                  </p>
+                  <div class='experience-record__details'>
+                    <p class='experience-record__title'>{item.role}</p>
+                    <p class='experience-record__meta'>
+                      {item.company}
+                      {', '}
+                      {item.location}
+                    </p>
+                    <ul class='experience-record__bullets'>
+                      {item.responsibilities.map(responsibility => (
+                        <li>{responsibility}</li>
+                      ))}
+                    </ul>
                   </div>
                 </li>
               );
@@ -45,17 +53,17 @@ const eyebrowClass = 'type-eyebrow-label m-0 border-b border-border pb-4 text-te
 
       {
         education.length > 0 ? (
-          <section class='mt-(--space-section-gap)'>
-            <h3 class={eyebrowClass}>Education</h3>
-            <ul class='m-0 flex list-none flex-col p-0'>
-              {education.map((item, index) => (
-                <li
-                  class={`flex items-baseline justify-between gap-10 py-(--space-row-y) ${index > 0 ? 'border-t border-border' : ''}`}>
-                  <span class='type-caption m-0 max-w-42 shrink-0 text-text-muted'>{item.location}</span>
-                  <div class='min-w-0 flex-1 text-right'>
-                    <p class='type-list-title m-0 text-pretty text-text'>{item.institution}</p>
-                    <p class='type-caption m-0 mt-1 text-text-muted'>{item.credential}</p>
-                  </div>
+          <section class='experience-record__education'>
+            <h3 class='experience-record__label'>Education</h3>
+            <ul class='experience-record__list'>
+              {education.map(item => (
+                <li class='experience-record__education-row'>
+                  <p class='experience-record__title'>{item.credential}</p>
+                  <p class='experience-record__meta'>
+                    {item.institution}
+                    {', '}
+                    {item.location}
+                  </p>
                 </li>
               ))}
             </ul>

@@ -26,7 +26,7 @@ const {
   includeSchema = true,
 } = Astro.props;
 
-const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 40, width: 256 });
+const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 20, width: 128 });
 ---
 
 <!doctype html>
@@ -44,7 +44,6 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
     {description ? <meta name='description' content={description} /> : null}
     <Seo title={title} description={description} canonicalPath={canonicalPath} includeSchema={includeSchema} />
     <Font cssVariable='--font-inter' preload={[{ style: 'normal' }]} />
-    <Font cssVariable='--font-libre-baskerville' preload={[{ style: 'italic', weight: 600 }]} />
     <title>{title}</title>
     <script is:inline>
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

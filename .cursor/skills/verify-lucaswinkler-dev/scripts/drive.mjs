@@ -195,8 +195,17 @@ async function driveHomeHero(page, baseUrl, evidenceDir) {
   const heading = page.locator('#hero-heading');
   await heading.waitFor({ state: 'visible' });
   const headingText = (await heading.innerText()).replace(/\s+/g, ' ').trim();
-  if (!headingText.includes('I build clean interfaces')) {
+  if (!headingText.includes('[Lucas: final hero headline]')) {
     throw new Error(`Unexpected hero heading: ${headingText}`);
+  }
+
+  const viewWork = page.locator('#hero a[href="#selected-work"]');
+  const contactCta = page.locator('#hero a[href="#contact"]');
+  if ((await viewWork.innerText()).trim() !== 'View work') {
+    throw new Error('Missing hero View work CTA');
+  }
+  if ((await contactCta.innerText()).trim() !== 'Contact') {
+    throw new Error('Missing hero Contact CTA');
   }
 
   const brand = page.locator('#site-header-hero a.site-header__brand');
@@ -255,6 +264,13 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   await waitForNavCurrent(page, '#site-header-sticky', 'Experience');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '02-desktop-experience.png'));
 
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await assertStickyHiddenAtTop(page);
+  await heroPrimary.locator('a.site-header__link', { hasText: 'Contact' }).click();
+  await waitForSectionInView(page, 'contact');
+  await page.locator('#contact-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '02b-desktop-contact.png'));
+
   // Desktop Primary Email / GitHub icons (from a fresh top-of-page hero header)
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
   await assertStickyHiddenAtTop(page);
@@ -311,8 +327,12 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   const menuGithubHref = await menu.panel
     .getByRole('link', { name: 'GitHub (opens in new tab)' })
     .getAttribute('href');
+  const menuContactHref = await menu.panel.getByRole('link', { name: 'Contact' }).getAttribute('href');
   if (menuEmailHref !== 'mailto:hello@lucaswinkler.dev' || menuGithubHref !== 'https://github.com/lucaswinkler') {
     throw new Error(`Mobile menu icon hrefs mismatch: email=${menuEmailHref} github=${menuGithubHref}`);
+  }
+  if (menuContactHref !== '/#contact') {
+    throw new Error(`Mobile menu Contact href mismatch: ${menuContactHref}`);
   }
 
   await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
@@ -367,6 +387,7 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
       stickyGithubHref,
       menuEmailHref,
       menuGithubHref,
+      menuContactHref,
       consoleErrors: errors,
     },
     screenshots,
@@ -401,7 +422,7 @@ async function assertStaticWorkList(page) {
     }
     const cover = article.locator(`img[alt="${project.name} website"]`);
     await cover.waitFor({ state: 'visible' });
-    const link = article.getByRole('link', { name: `Visit ${project.domain} ↗` });
+    const link = article.getByRole('link', { name: `Visit ${project.domain} ↗ (opens in new tab)` });
     const href = await link.getAttribute('href');
     if (href !== project.href) {
       throw new Error(`${project.name} href mismatch: ${href}`);
@@ -442,10 +463,10 @@ async function driveSelectedWork(page, baseUrl, evidenceDir) {
   const desktop = await assertStaticWorkList(page);
   screenshots.push(await shot(page, evidenceDir, 'selected-work', '02-desktop-static-list.png'));
 
-  const teeOnLink = page.getByRole('link', { name: 'Visit teeon.com ↗' });
+  const teeOnLink = page.getByRole('link', { name: 'Visit teeon.com ↗ (opens in new tab)' });
   await teeOnLink.focus();
-  const focusedName = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? null);
-  if (focusedName !== 'Visit teeon.com ↗') {
+  const focusedName = await page.evaluate(() => document.activeElement?.textContent?.replace(/\s+/g, ' ').trim() ?? null);
+  if (focusedName !== 'Visit teeon.com ↗ (opens in new tab)') {
     throw new Error(`Expected Tee On visit link focused, got ${focusedName}`);
   }
   screenshots.push(await shot(page, evidenceDir, 'selected-work', '03-desktop-visit-focus.png'));
@@ -482,14 +503,30 @@ async function driveContact(page, baseUrl, evidenceDir) {
   // Entry: direct hash
   await page.goto(`${baseUrl}/#contact`, { waitUntil: 'networkidle' });
   await page.locator('#contact').waitFor({ state: 'visible' });
+  const contactHeading = (await page.locator('#contact-heading').innerText()).trim();
+  if (contactHeading !== 'Contact') {
+    throw new Error(`Unexpected contact heading: ${contactHeading}`);
+  }
   const email = page.locator('#contact a[href="mailto:hello@lucaswinkler.dev"]');
   await email.waitFor({ state: 'visible' });
-  const github = page.locator('#contact a[aria-label="GitHub (opens in new tab)"]');
+  const emailText = (await email.innerText()).trim();
+  if (emailText !== 'hello@lucaswinkler.dev') {
+    throw new Error(`Unexpected visible email: ${emailText}`);
+  }
+  const github = page.locator('#contact').getByRole('link', { name: 'GitHub (opens in new tab)' });
   await github.waitFor({ state: 'visible' });
   const githubHref = await github.getAttribute('href');
   if (githubHref !== 'https://github.com/lucaswinkler') {
     throw new Error(`Unexpected contact GitHub href: ${githubHref}`);
   }
+  const resumeHref = await page.locator('#contact a[href="/resume.pdf"]').getAttribute('href');
+  const linkedInHref = await page.locator('#contact a[href="https://www.linkedin.com/in/lucas-winkler"]').getAttribute('href');
+  if (resumeHref !== '/resume.pdf' || linkedInHref !== 'https://www.linkedin.com/in/lucas-winkler') {
+    throw new Error(`Unexpected résumé/LinkedIn hrefs: ${resumeHref} / ${linkedInHref}`);
+  }
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-copy-email-status]')?.textContent === 'Email copied');
   screenshots.push(await shot(page, evidenceDir, 'contact', '01-contact-hash.png'));
 
   // Entry: scroll from top of homepage
@@ -537,11 +574,12 @@ async function driveContact(page, baseUrl, evidenceDir) {
     .getAttribute('href');
   const footerWorkHref = await footerNav.getByRole('link', { name: 'Work' }).getAttribute('href');
   const footerExperienceHref = await footerNav.getByRole('link', { name: 'Experience' }).getAttribute('href');
+  const footerContactHref = await footerNav.getByRole('link', { name: 'Contact' }).getAttribute('href');
   if (footerEmailHref !== 'mailto:hello@lucaswinkler.dev' || footerGithubHref !== 'https://github.com/lucaswinkler') {
     throw new Error(`Footer contact hrefs mismatch: ${footerEmailHref} / ${footerGithubHref}`);
   }
-  if (footerWorkHref !== '/#selected-work' || footerExperienceHref !== '/#experience') {
-    throw new Error(`Footer section hrefs mismatch: ${footerWorkHref} / ${footerExperienceHref}`);
+  if (footerWorkHref !== '/#selected-work' || footerExperienceHref !== '/#experience' || footerContactHref !== '/#contact') {
+    throw new Error(`Footer section hrefs mismatch: ${footerWorkHref} / ${footerExperienceHref} / ${footerContactHref}`);
   }
   screenshots.push(await shot(page, evidenceDir, 'contact', '05-footer-links.png'));
 
@@ -550,6 +588,9 @@ async function driveContact(page, baseUrl, evidenceDir) {
     action: 'Covered /#contact, scroll-to-contact, Primary icons, mobile Menu icons, and footer row',
     observed: {
       emailHref: await email.getAttribute('href'),
+      emailText,
+      resumeHref,
+      linkedInHref,
       githubHref,
       headerEmailHref,
       headerGithubHref,
@@ -559,6 +600,7 @@ async function driveContact(page, baseUrl, evidenceDir) {
       footerGithubHref,
       footerWorkHref,
       footerExperienceHref,
+      footerContactHref,
       consoleErrors: errors,
     },
     screenshots,
@@ -581,8 +623,16 @@ async function driveNotFound(page, baseUrl, evidenceDir) {
 
   await page.locator('#error-heading').waitFor({ state: 'visible' });
   const heading = (await page.locator('#error-heading').innerText()).replace(/\s+/g, ' ').trim();
-  if (!heading.includes("This page isn't one of them")) {
+  if (heading !== 'Page not found') {
     throw new Error(`Unexpected 404 heading: ${heading}`);
+  }
+  const bodyCopy = (await page.locator('.error-hero__lead').innerText()).replace(/\s+/g, ' ').trim();
+  if (bodyCopy !== 'The link may be broken, or the address may be mistyped.') {
+    throw new Error(`Unexpected 404 body: ${bodyCopy}`);
+  }
+  const viewWorkHref = await page.getByRole('link', { name: 'View work' }).getAttribute('href');
+  if (viewWorkHref !== '/#selected-work') {
+    throw new Error(`Unexpected 404 View work href: ${viewWorkHref}`);
   }
   screenshots.push(await shot(page, evidenceDir, 'not-found', '01-404.png'));
 
@@ -618,6 +668,8 @@ async function driveNotFound(page, baseUrl, evidenceDir) {
       status,
       title: await page.title(),
       heading,
+      bodyCopy,
+      viewWorkHref,
       brandHref,
       finalPath: new URL(page.url()).pathname,
       consoleErrors: errors,

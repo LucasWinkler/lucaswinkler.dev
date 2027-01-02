@@ -23,14 +23,13 @@
 
   --font-inter-text: var(--font-inter);
   --font-inter-display: var(--font-inter);
-  --font-hero-accent: var(--font-libre-baskerville);
 
-  --text-sm: 0.8125rem;
+  --text-sm: 0.875rem;
   --text-base: 1.0625rem;
   --text-md: clamp(1rem, 2.1vw, 1.125rem);
   --text-lg: clamp(1.125rem, 2.5vw, 1.625rem);
   --text-hero: clamp(2.5rem, 7vw, 4.5rem);
-  --text-section-title: clamp(2.75rem, 7vw, 5rem);
+  --text-section-title: clamp(2rem, 1.5rem + 1.5vw, 3rem);
 
   --leading-tight: 1.02;
   --leading-snug: 1.08;
@@ -46,8 +45,8 @@
   --tracking-eyebrow: 0.14em;
   --tracking-chip: 0.06em;
 
-  --space-section-y: clamp(4rem, 10vw, 7rem);
-  --space-section-header: clamp(2.5rem, 6vw, 4rem);
+  --space-section-y: clamp(3rem, 5vw, 4.5rem);
+  --space-section-header: clamp(1.5rem, 3vw, 2rem);
   --space-section-gap: clamp(2rem, 5vw, 3rem);
   --space-row-y: clamp(1.25rem, 3vw, 1.75rem);
   --hero-content-inset: var(--section-padding-x);
@@ -81,7 +80,7 @@
   --header-sticky-exit-duration-mobile: var(--duration-medium);
   --header-bar-padding-x: clamp(0.875rem, 2vw, 1.25rem);
   --header-bar-padding-y: clamp(0.3125rem, 0.6vw, 0.4375rem);
-  --header-inner-min-h: 2.625rem;
+  --header-inner-min-h: 2.75rem;
   --header-link-radius: 9999px;
   --dropdown-open-dur: var(--duration-fast);
   --dropdown-close-dur: var(--duration-quick);
@@ -121,12 +120,10 @@
   --radius-work-logo: max(0px, calc(var(--radius-panel) - var(--space-work-panel-inset)));
   --radius-work-logo-sm: max(0px, calc(var(--radius-panel) - var(--space-work-panel-inset-sm)));
   --radius-hero: clamp(1.125rem, 2.4vw, 1.75rem);
-  --hero-inset-x: clamp(0.75rem, 2.5vw, 1.25rem);
-  --hero-inset-y: clamp(0.75rem, 2.5vw, 1.25rem);
-  --hero-panel-min-h: calc(100vh - (var(--hero-inset-y) * 2));
-  --hero-panel-min-h: calc(100svh - (var(--hero-inset-y) * 2));
-  --hero-panel-max-h: 37.5rem;
-  --hero-panel-mobile-min-h: 22.8125rem;
+  --hero-inset-x: 20px;
+  --hero-inset-y: 20px;
+  --hero-panel-min-h: min(68svh, 640px);
+  --hero-panel-max-h: none;
 
   --shadow-panel: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
   --z-index-header: 50;
@@ -145,8 +142,6 @@
 
 @layer base {
   html {
-    /* overscroll-behavior-y is toggled at runtime by MotionFooterWordmark so native
-       rubberbanding stays enabled everywhere except while the footer stretch owns the bounce. */
     scroll-behavior: auto;
     scroll-padding-top: calc(var(--header-inner-min-h) + 2rem + env(safe-area-inset-top, 0px));
     -webkit-font-smoothing: antialiased;
@@ -200,22 +195,6 @@
   .site-header--sticky ::-moz-selection {
     background-color: var(--color-selection-bg-inverse);
     color: var(--color-selection-text-inverse);
-  }
-
-  #content,
-  .footer-meta {
-    transform: translateY(calc(-1 * var(--footer-stretch, 0px)));
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.045;
-    background-image: var(--noise-tile);
-    background-size: 180px 180px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -347,18 +326,7 @@
     line-height: var(--leading-tight);
     font-weight: 600;
     letter-spacing: var(--tracking-tighter);
-  }
-
-  .type-hero-accent {
-    font-family: var(--font-hero-accent), serif;
-    font-style: italic;
-    font-size: 0.9em;
-    letter-spacing: var(--tracking-tighter);
-    position: relative;
-    top: 0.05em;
-    font-weight: 600;
-    font-feature-settings: normal;
-    font-variation-settings: 'wght' 600;
+    overflow-wrap: break-word;
   }
 
   .type-section-title {
@@ -415,6 +383,25 @@
 
   .section-heading-reveal {
     opacity: 1;
+  }
+
+  .section-block {
+    padding-top: 40px;
+    padding-bottom: 0;
+  }
+
+  .section-block--last {
+    padding-bottom: 40px;
+  }
+}
+
+@media (width >= 48rem) {
+  .section-block {
+    padding-top: 64px;
+  }
+
+  .section-block--last {
+    padding-bottom: 64px;
   }
 }
 

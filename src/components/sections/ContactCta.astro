@@ -1,76 +1,151 @@
 ---
-import IconEmail from '@/components/ui/icons/IconEmail.astro';
-import IconGitHub from '@/components/ui/icons/IconGitHub.astro';
-import { contactLinks } from '@/data/contact';
-
-const emailLink = contactLinks.find(link => link.label === 'Email');
-const githubLink = contactLinks.find(link => link.label === 'GitHub');
-
-if (!emailLink || !githubLink) {
-  throw new Error('Contact links require Email and GitHub entries.');
-}
+import { contactDetails } from '@/data/contact';
 ---
 
 <section
   id='contact'
-  class='contact-cta-section border-t border-border px-(--section-padding-x) pt-(--space-section-gap) pb-0'
+  class='section-block section-block--last contact-cta-section border-t border-border px-(--section-padding-x)'
   aria-labelledby='contact-heading'>
   <div class='section-inner'>
-    <h2 id='contact-heading' class='sr-only'>Contact</h2>
-    <p class='type-section-lead contact-cta m-0 text-text-muted'>
-      You can reach me via{' '}
-      <a class='contact-cta__link focus-ring' href={emailLink.href}>
-        <IconEmail />
-        email
-      </a>{' '}
-      or see my code on{' '}
-      <a
-        class='contact-cta__link focus-ring'
-        href={githubLink.href}
-        target='_blank'
-        rel='noopener noreferrer'
-        aria-label='GitHub (opens in new tab)'>
-        <IconGitHub />
-        GitHub
-      </a>
-      .
-    </p>
+    <div class='section-heading-reveal mb-(--space-section-header)'>
+      <h2 id='contact-heading' class='scroll-anchor type-section-title m-0 text-balance'>Contact</h2>
+    </div>
+
+    <div class='contact-cta'>
+      <div class='contact-cta__email-row'>
+        <a class='contact-cta__email focus-ring' href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a>
+        <button class='contact-cta__copy focus-ring' type='button' data-copy-email={contactDetails.email}>
+          Copy email
+        </button>
+        <p class='sr-only' data-copy-email-status aria-live='polite'></p>
+      </div>
+
+      <ul class='contact-cta__links'>
+        <li>
+          {/* TODO: replace /resume.pdf with Lucas's résumé file */}
+          <a class='contact-cta__text-link focus-ring' href={contactDetails.resumeHref}>
+            Download résumé (PDF)
+            <span class='sr-only'>[Lucas: résumé PDF]</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class='contact-cta__text-link focus-ring'
+            href={contactDetails.githubUrl}
+            target='_blank'
+            rel='noopener noreferrer'>
+            GitHub<span class='sr-only'>(opens in new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class='contact-cta__text-link focus-ring'
+            href={contactDetails.linkedInUrl}
+            target='_blank'
+            rel='noopener noreferrer'>
+            LinkedIn<span class='sr-only'>(opens in new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </div>
 </section>
 
 <style>
   .contact-cta {
-    max-width: none;
-    text-wrap: pretty;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 
-  .contact-cta__link {
-    display: inline;
+  .contact-cta__email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+
+  .contact-cta__email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--color-text);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: oklch(from var(--color-text) l c h / 0.28);
+    text-decoration-color: #76736d;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
-    white-space: nowrap;
     transition:
-      color var(--duration-quick) var(--ease-out),
-      text-decoration-color var(--duration-quick) var(--ease-out);
+      color 150ms var(--ease-out),
+      text-decoration-color 150ms var(--ease-out);
   }
 
-  .contact-cta__link :global(svg) {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    margin-inline-end: 0.3em;
-    vertical-align: -0.125em;
+  .contact-cta__copy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 16px;
+    line-height: 24px;
+    cursor: pointer;
   }
 
-  .contact-cta__link:focus-visible {
-    text-decoration-color: currentColor;
+  .contact-cta__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-cta__text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 24px;
+    text-decoration: underline;
+    text-decoration-color: #76736d;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition:
+      color 150ms var(--ease-out),
+      text-decoration-color 150ms var(--ease-out);
+  }
+
+  .contact-cta__email:focus-visible,
+  .contact-cta__text-link:focus-visible {
+    text-decoration-color: #121110;
   }
 
   @media (hover: hover) {
-    .contact-cta__link:hover {
-      text-decoration-color: currentColor;
+    .contact-cta__email:hover,
+    .contact-cta__text-link:hover {
+      text-decoration-color: #121110;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .contact-cta__email {
+      font-size: 24px;
+      line-height: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-cta__email,
+    .contact-cta__text-link {
+      transition: none;
     }
   }
 </style>

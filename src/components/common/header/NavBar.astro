@@ -98,9 +98,9 @@ const menuLinks = [
                 href={link.href}
                 class={headerMenuLinkClass}
                 target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                aria-label={isExternal ? `${link.label} (opens in new tab)` : undefined}>
+                rel={isExternal ? 'noopener noreferrer' : undefined}>
                 {link.label}
+                {isExternal ? <span class='sr-only'> (opens in new tab)</span> : null}
               </a>
             </li>
           );

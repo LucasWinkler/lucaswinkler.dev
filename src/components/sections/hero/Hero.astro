@@ -4,7 +4,6 @@ import './hero.css';
 import { getImage } from 'astro:assets';
 
 import HeaderHero from '@/components/common/header/HeaderHero.astro';
-import { HeroShaderStack } from '@/components/widgets/HeroShaderStack';
 import { hero, heroClient, heroEmployer } from '@/data/bio';
 import heroImage from '@/assets/images/hero-blue-abstract.png';
 
@@ -12,37 +11,45 @@ const heroImageOptions = {
   src: heroImage,
   layout: 'full-width' as const,
   fit: 'cover' as const,
+  quality: 40,
 };
 
-const [heroAvif, heroWebp, heroLqip, heroSrc] = await Promise.all([
-  getImage({ ...heroImageOptions, format: 'avif' }),
+const [heroAvifMobile, heroAvifDesktop, heroWebp, heroLqip, heroSrc] = await Promise.all([
+  getImage({ ...heroImageOptions, format: 'avif', width: 780 }),
+  getImage({ ...heroImageOptions, format: 'avif', widths: [1280, 1440] }),
   getImage({ ...heroImageOptions, format: 'webp' }),
-  getImage({ ...heroImageOptions, format: 'webp', width: 128 }),
+  getImage({ ...heroImageOptions, format: 'webp', width: 128, quality: 30 }),
   getImage({ ...heroImageOptions, format: 'webp', width: 640 }),
 ]);
 
 const { width, height } = heroWebp.attributes;
-
-const headlineAccentWords = new Set(hero.headlineAccentWords.map(word => word.toLowerCase()));
 ---
 
 <section id='hero' class='hero-shell' aria-labelledby='hero-heading'>
   <link
     rel='preload'
     as='image'
-    imagesrcset={heroAvif.srcSet.attribute}
+    href={heroAvifMobile.src}
+    media='(max-width: 47.99rem)'
+    type='image/avif'
+    fetchpriority='high'
+  />
+  <link
+    rel='preload'
+    as='image'
+    imagesrcset={heroAvifDesktop.srcSet.attribute}
     imagesizes='100vw'
+    media='(min-width: 48rem)'
     type='image/avif'
     fetchpriority='high'
   />
 
-  <div class='hero-panel relative isolate overflow-hidden'>
-    <HeaderHero />
-
+  <div class='hero-panel relative isolate'>
     <div class='hero-panel__media absolute inset-0'>
       <div class='hero-panel__lqip' style={`background-image: url(${heroLqip.src})`} aria-hidden='true'></div>
       <picture class='hero-panel__picture'>
-        <source srcset={heroAvif.srcSet.attribute} sizes='100vw' type='image/avif' />
+        <source srcset={heroAvifMobile.src} media='(max-width: 47.99rem)' type='image/avif' />
+        <source srcset={heroAvifDesktop.srcSet.attribute} sizes='100vw' type='image/avif' />
         <source srcset={heroWebp.srcSet.attribute} sizes='100vw' type='image/webp' />
         <img
           width={width}
@@ -58,7 +65,6 @@ const headlineAccentWords = new Set(hero.headlineAccentWords.map(word => word.to
           data-hero-image
         />
       </picture>
-      <HeroShaderStack client:idle />
       <div
         class='hero-panel__scrim pointer-events-none absolute inset-0 z-[1] bg-linear-to-b from-black/55 via-black/35 to-black/65'
         aria-hidden='true'>
@@ -67,54 +73,43 @@ const headlineAccentWords = new Set(hero.headlineAccentWords.map(word => word.to
 
     <div class='texture-noise-overlay pointer-events-none absolute inset-0 z-[2]' aria-hidden='true'></div>
 
+    <HeaderHero />
+
     <div class='hero-panel__content relative z-[3] flex flex-col justify-end'>
-      <div class='section-inner'>
-        <div class='flex max-w-[56rem] flex-col gap-4 sm:gap-5'>
+      <div class='hero-panel__content-scrim pointer-events-none absolute inset-x-0 bottom-0 z-0' aria-hidden='true'>
+      </div>
+      <div class='section-inner relative z-[1]'>
+        <div class='flex max-w-[56rem] flex-col'>
           <h1
             id='hero-heading'
             tabindex='-1'
             class='hero-enter hero-enter--heading scroll-anchor type-hero m-0 max-w-[30ch] text-hero-text'>
-            {
-              hero.headlineLines.map(line => (
-                <span class='block'>
-                  {line.split(' ').map((text, wordIndex) => {
-                    const accentWord = text.replace(/[^\w]/g, '');
-                    const isAccent = headlineAccentWords.has(accentWord.toLowerCase());
-
-                    return (
-                      <>
-                        {wordIndex > 0 ? ' ' : ''}
-                        {isAccent ? <span class='type-hero-accent'>{text}</span> : text}
-                      </>
-                    );
-                  })}
-                </span>
-              ))
-            }
+            {hero.headline}
           </h1>
-          <p class='hero-intro type-ui hero-enter hero-enter--intro m-0 max-w-[52ch] text-pretty sm:max-w-[56ch]'>
+          <p
+            class='hero-intro type-ui hero-enter hero-enter--intro m-0 mt-4 max-w-[52ch] text-pretty sm:mt-5 sm:max-w-[56ch]'>
             {hero.intro.before}
             <a
               href={heroEmployer.url}
-              class='hero-intro__employer focus-ring-inverse'
+              class='hero-intro__link focus-ring-inverse'
               target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${heroEmployer.name} (opens in new tab)`}
-              style={`--hero-employer-logo: url(${heroEmployer.logo})`}>
-              <span class='hero-intro__logo' aria-hidden='true'></span>
+              rel='noopener noreferrer'>
+              {heroEmployer.name}<span class='sr-only'>(opens in new tab)</span>
             </a>
             {hero.intro.middle}
             <a
               href={heroClient.url}
-              class='hero-intro__employer focus-ring-inverse'
+              class='hero-intro__link focus-ring-inverse'
               target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${heroClient.name} (opens in new tab)`}
-              style={`--hero-employer-logo: url(${heroClient.logo}); --hero-logo-aspect: 209 / 19; --hero-logo-height: 0.52em`}>
-              <span class='hero-intro__logo' aria-hidden='true'></span>
+              rel='noopener noreferrer'>
+              {heroClient.name}<span class='sr-only'>(opens in new tab)</span>
             </a>
             {hero.intro.after}
           </p>
+          <div class='hero-actions'>
+            <a class='hero-actions__primary focus-ring-inverse' href='#selected-work'>View work</a>
+            <a class='hero-actions__secondary focus-ring-inverse' href='#contact'>Contact</a>
+          </div>
         </div>
       </div>
     </div>
