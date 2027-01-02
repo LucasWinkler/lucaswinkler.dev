@@ -4,6 +4,23 @@ import { applyReduceMotion, readReduceMotion, subscribeReduceMotion } from '@/li
 
 type Origin = 'hero' | 'footer';
 
+function isOnScreen(trigger: HTMLElement): boolean {
+  const box = trigger.getBoundingClientRect();
+  return box.bottom >= 0 && box.top <= window.innerHeight;
+}
+
+function pickShortcutTrigger(): { origin: Origin; trigger: HTMLElement | null } {
+  const heroTrigger = document.querySelector<HTMLElement>('[data-colophon-trigger="hero"]');
+  const footerTrigger = document.querySelector<HTMLElement>('[data-colophon-trigger="footer"]');
+  if (heroTrigger && isOnScreen(heroTrigger)) {
+    return { origin: 'hero', trigger: heroTrigger };
+  }
+  if (footerTrigger && isOnScreen(footerTrigger)) {
+    return { origin: 'footer', trigger: footerTrigger };
+  }
+  return { origin: 'hero', trigger: heroTrigger };
+}
+
 function placePanel(origin: Origin, trigger: HTMLElement | null): { top: number; left: number } {
   const width = Math.min(360, window.innerWidth - 32);
   const height = 280;
@@ -12,8 +29,7 @@ function placePanel(origin: Origin, trigger: HTMLElement | null): { top: number;
   }
 
   const box = trigger.getBoundingClientRect();
-  const offscreen = box.bottom < 0 || box.top > window.innerHeight;
-  if (offscreen) {
+  if (!isOnScreen(trigger)) {
     return {
       top: origin === 'footer' ? Math.max(16, window.innerHeight - height - 16) : 88,
       left: origin === 'footer' ? Math.max(16, window.innerWidth - width - 16) : 16,
@@ -40,6 +56,7 @@ export function Colophon() {
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const panelRef = useRef<HTMLDivElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -51,6 +68,7 @@ export function Colophon() {
 
   useEffect(() => {
     const openFrom = (nextOrigin: Origin, trigger: HTMLElement | null) => {
+      previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       lastTrigger.current = trigger;
       setOrigin(nextOrigin);
       setCoords(placePanel(nextOrigin, trigger));
@@ -59,7 +77,8 @@ export function Colophon() {
 
     const close = () => {
       setOpen(false);
-      lastTrigger.current?.focus();
+      const restore = previousFocus.current ?? lastTrigger.current;
+      restore?.focus({ preventScroll: true });
     };
 
     const onClick = (event: MouseEvent) => {
@@ -88,8 +107,8 @@ export function Colophon() {
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'i') {
         event.preventDefault();
-        const heroTrigger = document.querySelector<HTMLElement>('[data-colophon-trigger="hero"]');
-        openFrom('hero', heroTrigger);
+        const next = pickShortcutTrigger();
+        openFrom(next.origin, next.trigger);
       }
     };
 
