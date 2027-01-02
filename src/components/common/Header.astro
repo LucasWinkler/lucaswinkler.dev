@@ -1,0 +1,46 @@
+---
+import { navItems, siteName } from '@/data/nav';
+
+interface Props {
+  brandHref?: string;
+}
+
+const { brandHref = '/#overview' } = Astro.props;
+---
+
+<header class='site-header'>
+  <div class='page-shell site-header__bar'>
+    <a class='wordmark' href={brandHref} translate='no'>{siteName}</a>
+    <nav class='site-header__nav' aria-label='Primary'>
+      <ul class='site-header__nav-list'>
+        {
+          navItems.map(item => (
+            <li>
+              <a class='site-header__link' href={item.href}>
+                <span class='site-header__index'>{item.index}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <details class='menu'>
+      <summary class='menu__toggle'>Menu</summary>
+      <nav class='menu__panel' aria-label='Primary'>
+        <ul class='menu__list'>
+          {
+            navItems.map(item => (
+              <li>
+                <a class='menu__link' href={item.href}>
+                  <span class='site-header__index'>{item.index}</span>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

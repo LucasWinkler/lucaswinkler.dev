@@ -1,6 +1,6 @@
 # Lucas Winkler
 
-> Software developer portfolio — selected work, experience, and contact.
+> Software developer portfolio. Selected work, experience, and contact.
 
 ## Primary
 
@@ -8,10 +8,13 @@
 
 ## Sections
 
-- [Selected Work](https://lucaswinkler.dev/#selected-work): Recent projects
+- [Overview](https://lucaswinkler.dev/#overview): Introduction
+- [Selected Work](https://lucaswinkler.dev/#work): Recent projects
 - [Experience](https://lucaswinkler.dev/#experience): Work history
+- [Contact](https://lucaswinkler.dev/#contact): Email and profiles
 
 ## Contact
 
 - [GitHub](https://github.com/lucaswinkler)
 - [Email](mailto:hello@lucaswinkler.dev)
+- [LinkedIn](https://www.linkedin.com/in/lucas-winkler)

@@ -2,11 +2,12 @@
 import '@/styles/global.css';
 
 import Analytics from '@vercel/analytics/astro';
-import { Font, getImage } from 'astro:assets';
+import { Font } from 'astro:assets';
 
+import Header from '@/components/common/Header.astro';
 import Seo from '@/components/common/Seo.astro';
+import { JumpKeys } from '@/components/widgets/JumpKeys';
 import { themeColor } from '@/data/site';
-import noiseTexture from '@/assets/textures/noise.png';
 
 interface Props {
   title?: string;
@@ -15,22 +16,24 @@ interface Props {
   skipTarget?: string;
   noindex?: boolean;
   includeSchema?: boolean;
+  brandHref?: string;
+  includeJumpKeys?: boolean;
 }
 
 const {
   title = 'Lucas Winkler',
   description = '',
   canonicalPath,
-  skipTarget = '#content',
+  skipTarget = '#overview-heading',
   noindex = false,
   includeSchema = true,
+  brandHref = '/#overview',
+  includeJumpKeys = true,
 } = Astro.props;
-
-const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 40, width: 256 });
 ---
 
 <!doctype html>
-<html lang='en' style={`--noise-tile: url(${noiseTile.src})`}>
+<html lang='en'>
   <head>
     <meta charset='utf-8' />
     <link rel='icon' type='image/png' href='/favicon-96x96.png' sizes='96x96' />
@@ -43,22 +46,18 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
     {noindex ? <meta name='robots' content='noindex, nofollow' /> : null}
     {description ? <meta name='description' content={description} /> : null}
     <Seo title={title} description={description} canonicalPath={canonicalPath} includeSchema={includeSchema} />
-    <Font cssVariable='--font-inter' preload={[{ style: 'normal' }]} />
-    <Font cssVariable='--font-libre-baskerville' preload={[{ style: 'italic', weight: 600 }]} />
+    <Font cssVariable='--font-newsreader' preload />
+    <Font cssVariable='--font-dm-sans' preload />
+    <Font cssVariable='--font-jetbrains-mono' preload />
     <title>{title}</title>
   </head>
   <body>
     <a href={skipTarget} class='skip-link'>Skip to content</a>
-    <slot name='before-content' />
+    <Header brandHref={brandHref} />
     <main id='content' tabindex='-1'>
       <slot />
     </main>
-    <slot name='after-content' />
+    {includeJumpKeys ? <JumpKeys client:load /> : null}
     <Analytics />
-    <script>
-      import { initPageScripts } from '@/lib/page-init';
-
-      initPageScripts();
-    </script>
   </body>
 </html>

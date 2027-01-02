@@ -1,13 +1,5 @@
-export const fadeEaseCss = 'cubic-bezier(0.22, 1, 0.36, 1)';
-export const fadeEase = [0.22, 1, 0.36, 1] as const;
-export const noMotion = { duration: 0 } as const;
-
-export const revealSectionDuration = 1.05;
-export const revealItemDuration = 0.88;
-export const revealItemStagger = 0.11;
-
-export const revealViewport = {
-  once: true,
-  amount: 0.25,
-  margin: '0px 0px -10% 0px',
-} as const;
+export const keycapEaseCss = 'cubic-bezier(0.2, 0.8, 0, 1)';
+export const editorialEaseCss = 'cubic-bezier(0.22, 1, 0.36, 1)';
+export const keycapDurationMs = 120;
+export const editorialDurationMs = 160;
+export const dockDurationMs = 220;

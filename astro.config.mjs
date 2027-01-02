@@ -41,14 +41,15 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
+      name: 'Newsreader',
+      cssVariable: '--font-newsreader',
+      fallbacks: ['Georgia', 'Times New Roman', 'serif'],
       options: {
         variants: [
           {
-            weight: '100 900',
+            weight: '400 500',
             style: 'normal',
-            src: ['./src/assets/fonts/InterVariable.woff2'],
+            src: ['./src/assets/fonts/Newsreader.woff2'],
             display: 'swap',
           },
         ],
@@ -56,15 +57,31 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'Libre Baskerville',
-      cssVariable: '--font-libre-baskerville',
-      fallbacks: ['serif'],
+      name: 'DM Sans',
+      cssVariable: '--font-dm-sans',
+      fallbacks: ['system-ui', '-apple-system', 'sans-serif'],
       options: {
         variants: [
           {
-            weight: '400 700',
-            style: 'italic',
-            src: ['./src/assets/fonts/LibreBaskerville-Italic-VariableFont_wght.woff2'],
+            weight: '400 500',
+            style: 'normal',
+            src: ['./src/assets/fonts/DMSans.woff2'],
+            display: 'swap',
+          },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'JetBrains Mono',
+      cssVariable: '--font-jetbrains-mono',
+      fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
+      options: {
+        variants: [
+          {
+            weight: '400 500',
+            style: 'normal',
+            src: ['./src/assets/fonts/JetBrainsMono.woff2'],
             display: 'swap',
           },
         ],
@@ -75,10 +92,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      dedupe: ['react', 'react-dom', 'motion'],
-    },
-    optimizeDeps: {
-      include: ['motion/react'],
+      dedupe: ['react', 'react-dom'],
     },
   },
 });

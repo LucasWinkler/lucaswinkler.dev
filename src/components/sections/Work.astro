@@ -1,0 +1,45 @@
+---
+import { selectedWork } from '@/data/selected-work';
+
+function plateIndex(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+---
+
+<section id='work' class='work' aria-labelledby='work-heading'>
+  <div class='page-shell'>
+    <div class='work__header'>
+      <h2 id='work-heading' class='type-h2'>Selected Work</h2>
+      <p class='work__range type-mono'>01 — 04</p>
+    </div>
+    {
+      selectedWork.map((item, index) => {
+        const plate = plateIndex(index);
+
+        return (
+          <article class='plate'>
+            <div class='plate-frame'>
+              <div class='plate-frame__meta type-mono'>
+                <span class='plate-frame__index'>Plate {plate}</span>
+                <span>{item.domain}</span>
+              </div>
+              <div class='plate-shot type-body'>
+                <p class='placeholder'>[Lucas: 16:10 screenshot for {item.brand}]</p>
+              </div>
+            </div>
+            <div class='plate__copy'>
+              <p class='plate__stack type-mono'>
+                {plate} / {item.tech.join(' · ')}
+              </p>
+              <h3 class='type-h3'>{item.brand}</h3>
+              <p class='type-body placeholder'>{item.description}</p>
+              <a class='visit-link type-ui' href={item.url} target='_blank' rel='noopener noreferrer'>
+                Visit {item.domain} ↗
+              </a>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>

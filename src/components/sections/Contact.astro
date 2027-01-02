@@ -1,0 +1,25 @@
+---
+import { CopyEmail } from '@/components/widgets/CopyEmail';
+import { siteName } from '@/data/nav';
+import { email, githubUrl, linkedInUrl } from '@/data/site';
+
+const year = new Date().getFullYear();
+---
+
+<section id='contact' class='contact' aria-labelledby='contact-heading'>
+  <div class='page-shell contact__grid'>
+    <div>
+      <h2 id='contact-heading' class='type-h2'>Contact</h2>
+      <a class='contact-email' href={`mailto:${email}`}>{email}</a>
+      <div>
+        <CopyEmail client:load email={email} />
+      </div>
+    </div>
+    <div class='contact__links'>
+      <a href={githubUrl} target='_blank' rel='noopener noreferrer'>GitHub ↗</a>
+      <a href={linkedInUrl} target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>
+      <p class='contact__resume placeholder'>[Lucas: résumé PDF]</p>
+      <p class='contact__copy type-body'>© {year} {siteName}</p>
+    </div>
+  </div>
+</section>

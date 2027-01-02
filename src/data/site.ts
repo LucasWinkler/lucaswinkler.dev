@@ -30,7 +30,7 @@ export const locale = 'en_US';
 
 export const localeLanguage = 'en-US';
 
-export const themeColor = '#fcfcfb';
+export const themeColor = '#FAFAF8';
 
 export const knowsAbout = [
   'React',

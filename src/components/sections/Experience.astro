@@ -1,11 +1,55 @@
 ---
-import { MotionExperienceSection } from '@/components/widgets/MotionExperienceSection';
 import { education } from '@/data/education';
 import { experience } from '@/data/experience';
+import { formatDateRangeParts } from '@/lib/experience';
 ---
 
-<section id='experience' class='py-(--space-section-y) px-(--section-padding-x)' aria-labelledby='experience-heading'>
-  <div class='section-inner'>
-    <MotionExperienceSection client:visible title='Experience' experience={experience} education={education} />
+<section id='experience' class='experience' aria-labelledby='experience-heading'>
+  <div class='page-shell experience__grid'>
+    <div class='experience__intro'>
+      <h2 id='experience-heading' class='type-h2'>Experience</h2>
+      <p class='experience__note type-body'>Work and education.</p>
+    </div>
+    <div class='experience__lists'>
+      <div class='experience__group'>
+        <p class='experience__group-title type-mono'>Work</p>
+        {
+          experience.map(item => {
+            const range = formatDateRangeParts(item.start, item.end);
+
+            return (
+              <article class='experience-row'>
+                <p class='experience-row__date type-mono'>
+                  {range.start} – {range.end}
+                </p>
+                <div>
+                  <h3 class='experience-row__role'>{item.role}</h3>
+                  <p class='experience-row__meta type-body'>
+                    {item.company} — {item.location}
+                  </p>
+                  <p class='experience-row__placeholder type-body placeholder'>
+                    [Lucas: 1–2 bullets on what you built and owned.]
+                  </p>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+      <div class='experience__group'>
+        <p class='experience__group-title type-mono'>Education</p>
+        {
+          education.map(item => (
+            <article class='experience-row'>
+              <p class='experience-row__date type-mono'>{item.location}</p>
+              <div>
+                <h3 class='experience-row__role'>{item.credential}</h3>
+                <p class='experience-row__meta type-body'>{item.institution}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </section>

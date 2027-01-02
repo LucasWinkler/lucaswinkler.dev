@@ -1,0 +1,78 @@
+---
+import { CopyEmail } from '@/components/widgets/CopyEmail';
+import { glance, hero, heroClient } from '@/data/bio';
+import { navItems } from '@/data/nav';
+import { selectedWork } from '@/data/selected-work';
+import { email } from '@/data/site';
+
+const teeOn = selectedWork.find(item => item.id === 'tee-on');
+
+if (!teeOn) {
+  throw new Error('Tee On work item is required for the hero employer link.');
+}
+---
+
+<section id='overview' class='overview' aria-labelledby='overview-heading'>
+  <div class='page-shell overview__grid'>
+    <div class='overview__copy'>
+      <p class='eyebrow type-mono'>{hero.eyebrow}</p>
+      <h1 id='overview-heading' class='type-h1' tabindex='-1'>{hero.headline}</h1>
+      <p class='hero-intro type-body-lg'>
+        {hero.intro.before}<a href={teeOn.url} target='_blank' rel='noopener noreferrer'>{teeOn.brand}</a>{
+          hero.intro.middle
+        }<a href={heroClient.url} target='_blank' rel='noopener noreferrer'>{heroClient.name}</a>{hero.intro.after}
+      </p>
+      <div class='cta-row'>
+        <a class='btn btn--primary' href='#work'>Selected work ↓</a>
+        <a class='btn btn--secondary' href='#contact'>Contact</a>
+      </div>
+    </div>
+
+    <aside id='glance-card' class='glance' aria-label='At a glance'>
+      <div class='glance__compact'>
+        <p class='glance__label'>At a glance</p>
+        <p class='glance__value'>{glance.mobileSummary}</p>
+        <a class='glance__email' href={`mailto:${email}`}>{email}</a>
+      </div>
+      <div class='glance__full'>
+        <p class='glance__label'>At a glance</p>
+        <div class='glance__rows'>
+          <div>
+            <p class='glance__meta'>Role</p>
+            <p class='glance__value'>{glance.role}</p>
+          </div>
+          <div>
+            <p class='glance__meta'>Location</p>
+            <p class='glance__value'>{glance.location}</p>
+          </div>
+          <div>
+            <p class='glance__meta'>Core Stack</p>
+            <p class='glance__value'>{glance.coreStack}</p>
+          </div>
+          <div>
+            <p class='glance__meta'>Direct</p>
+            <p class='glance__value'>
+              <a class='glance__email' href={`mailto:${email}`}>{email}</a>
+            </p>
+            <CopyEmail client:load email={email} className='btn btn--secondary copy-email' label='Copy email' />
+          </div>
+        </div>
+        <div class='jump-keys'>
+          <p class='jump-keys__label'>Jump keys</p>
+          {
+            navItems.map(item => (
+              <a
+                class='keycap-hit'
+                href={`#${item.sectionId}`}
+                data-jump-key
+                data-section-id={item.sectionId}
+                aria-label={`Jump to ${item.label === 'Work' ? 'Selected Work' : item.label} (key ${item.key})`}>
+                <span class='keycap'>{item.key}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -12,7 +12,7 @@ export type SelectedWorkItem = {
   brand: string;
   domain: string;
   url: string;
-  description?: string;
+  description: string;
   tech: string[];
   image?: SelectedWorkImage;
   imagePosition?: string;
