@@ -23,8 +23,6 @@
     "@astrojs/react": "^7.1.13",
     "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.5.8",
     "motion": "^15.1.0",
@@ -36,6 +34,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-simple-import-sort": "^14.0.0",
