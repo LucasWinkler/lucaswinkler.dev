@@ -6,22 +6,20 @@ type KitchenerClockProps = {
 };
 
 function formatKitchenerTime(date: Date): string {
-  const time = new Intl.DateTimeFormat('en-CA', {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Toronto',
     hour: 'numeric',
     minute: '2-digit',
     timeZoneName: 'short',
   }).format(date);
-
-  return `Kitchener, ON · ${time}`;
 }
 
 export function KitchenerClock({ fallback, variant }: KitchenerClockProps) {
-  const [label, setLabel] = useState(fallback);
+  const [timeLabel, setTimeLabel] = useState<string | null>(null);
 
   useEffect(() => {
     const update = () => {
-      setLabel(formatKitchenerTime(new Date()));
+      setTimeLabel(formatKitchenerTime(new Date()));
     };
 
     update();
@@ -35,7 +33,14 @@ export function KitchenerClock({ fallback, variant }: KitchenerClockProps) {
   return (
     <span className={variant === 'card' ? 'clock-card' : 'clock-pill'}>
       <span className='clock-dot' aria-hidden='true' />
-      <span>{label}</span>
+      {variant === 'card' ? (
+        <span className='clock-copy'>
+          <span>Kitchener, ON</span>
+          <span>{timeLabel ?? 'EST/EDT'}</span>
+        </span>
+      ) : (
+        <span>{timeLabel ? `Kitchener, ON · ${timeLabel}` : fallback}</span>
+      )}
     </span>
   );
 }

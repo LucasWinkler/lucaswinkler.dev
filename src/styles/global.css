@@ -355,6 +355,7 @@ html.js .mobile-nav-fallback {
 }
 
 .clock-card {
+  width: 100%;
   padding: 12px;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -364,6 +365,7 @@ html.js .mobile-nav-fallback {
   padding: 8px 12px;
   border-radius: 999px;
   box-shadow: var(--shadow-card);
+  white-space: nowrap;
 }
 
 .clock-dot {
@@ -371,6 +373,13 @@ html.js .mobile-nav-fallback {
   height: 8px;
   border-radius: 999px;
   background: var(--accent-primary);
+  flex: 0 0 auto;
+}
+
+.clock-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .rail-email {
@@ -384,8 +393,9 @@ html.js .mobile-nav-fallback {
 .rail-email a {
   color: var(--ink-secondary);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .kbd {
