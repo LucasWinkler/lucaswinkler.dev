@@ -7,7 +7,7 @@ export const heroClient = {
 } as const;
 
 export const hero = {
-  eyebrow: 'Editorial Frame · Architectural Gallery',
+  eyebrow: 'Software Developer · Kitchener, ON',
   headline: 'Web interfaces built for speed and craft.',
   intro: {
     before: "I'm a software developer at ",
