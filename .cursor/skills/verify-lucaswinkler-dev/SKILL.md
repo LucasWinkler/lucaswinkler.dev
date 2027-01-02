@@ -23,7 +23,7 @@ Cloud Agents: repo bootstrap lives in [`.cursor/environment.json`](../../environ
 
 | Question | Finding |
 | --- | --- |
-| Surface | Web UI: `/` (hero, approach, selected work, experience, contact, footer) and Astro `/404` |
+| Surface | Web UI: `/` (hero, selected work, experience, contact, footer) and Astro `/404` |
 | Run | `pnpm dev` / `pnpm exec astro dev` → port **4321** (override with `--port`) |
 | Drive | No Playwright/Cypress in the site. Use skill-local Playwright via `scripts/drive.mjs` |
 | Observe | Screenshots + `result.json` (HTTP status, headings, hrefs, console errors) under `$VERIFY_EVIDENCE_DIR` |
@@ -31,7 +31,7 @@ Cloud Agents: repo bootstrap lives in [`.cursor/environment.json`](../../environ
 
 ## Launch
 
-From the repo root (Node 24.x, pnpm available):
+From the repo root (Node 26.x, pnpm available):
 
 ```bash
 SKILL=.cursor/skills/verify-lucaswinkler-dev

@@ -10,7 +10,6 @@
 
 - [Selected Work](https://lucaswinkler.dev/#selected-work): Recent projects
 - [Experience](https://lucaswinkler.dev/#experience): Work history
-- [Approach](https://lucaswinkler.dev/#approach): Development approach
 
 ## Contact
 

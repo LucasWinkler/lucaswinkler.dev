@@ -17,7 +17,7 @@ Personal portfolio for [lucaswinkler.dev](https://lucaswinkler.dev).
 pnpm install
 ```
 
-Node.js 24.x (`package.json` engines).
+Node.js 26.x (`package.json` engines).
 
 ## Development
 
