@@ -429,23 +429,6 @@ export function MotionFooterWordmark() {
     let ignorePullUntil = 0;
     let viewportSettleTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const clearStretchFromViewportChange = () => {
-      if (isPullingRef.current || overpull.isLaunching()) {
-        return;
-      }
-
-      if (overpullRafId !== 0) {
-        cancelAnimationFrame(overpullRafId);
-        overpullRafId = 0;
-      }
-      overpull.stopLaunch();
-      clearReleaseTimer();
-      stopAnimations();
-      isReleasingRef.current = false;
-      resetPullState();
-      stretchPx.set(0);
-    };
-
     const onTouchStart = (event: TouchEvent) => {
       overpull.noteTouchStart();
       touchStartY = event.touches[0]?.clientY ?? 0;
@@ -453,22 +436,26 @@ export function MotionFooterWordmark() {
     };
 
     const onTouchMove = (event: TouchEvent) => {
+      const touchY = event.touches[0]?.clientY ?? touchStartY;
+      lastTouchY = touchY;
+
       if (overpull.isLaunching()) {
+        touchStartY = touchY;
         return;
       }
 
       if (isReleasingRef.current || (isCoarsePointer && performance.now() < ignorePullUntil)) {
+        touchStartY = touchY;
         return;
       }
 
       if (!isAtPageBottom() && !isPullingRef.current) {
+        touchStartY = touchY;
         return;
       }
 
-      const touchY = event.touches[0]?.clientY ?? touchStartY;
       const touchGain = isCoarsePointer ? TOUCH_GAIN_COARSE : TOUCH_GAIN;
       const delta = (touchStartY - touchY) * touchGain;
-      lastTouchY = touchY;
       touchStartY = touchY;
 
       if (delta !== 0) {
@@ -497,7 +484,6 @@ export function MotionFooterWordmark() {
 
       if (!isPullingRef.current && !overpull.isLaunching()) {
         ignorePullUntil = performance.now() + VIEWPORT_SETTLE_MS;
-        clearStretchFromViewportChange();
       }
 
       if (viewportSettleTimer !== undefined) {
