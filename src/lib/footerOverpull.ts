@@ -285,9 +285,11 @@ export function createFooterOverpull(options: CreateFooterOverpullOptions): Foot
 
     callbacks.clearReleaseTimer();
 
-    if (isCharging() && !atCap && !discrete) {
+    const stretchNow = stretchPx.get();
+    const holdForLatch = latched || stretchNow >= latchStretchThreshold;
+    if (holdForLatch && isCharging() && !atCap && !discrete) {
       callbacks.scheduleReleaseTimer(() => {
-        if (isCharging()) {
+        if (isCharging() && (latched || stretchPx.get() >= latchStretchThreshold)) {
           scheduleRelease(release, delayMs, atCap, touch, discrete);
           return;
         }
