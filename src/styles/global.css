@@ -67,9 +67,9 @@
 
   --ease-out: var(--ease-smooth-out);
   --hero-enter-ease: var(--ease-smooth-out);
-  --hero-enter-duration: 1520ms;
-  --hero-enter-intro-duration: 1280ms;
-  --hero-enter-stagger: 96ms;
+  --hero-enter-duration: 240ms;
+  --hero-enter-intro-duration: 240ms;
+  --hero-enter-intro-delay: 40ms;
   --hero-media-duration: 1100ms;
 
   --section-max: 72rem;
@@ -412,16 +412,29 @@
     opacity: 0.06;
     mix-blend-mode: soft-light;
   }
+
+  .section-heading-reveal {
+    opacity: 1;
+  }
 }
 
-@keyframes work-panel-content-enter {
+@keyframes section-heading-reveal {
   from {
     opacity: 0;
-    transform: translate3d(0, var(--distance-micro), 0);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.js-motion .section-heading-reveal {
+  animation: section-heading-reveal 200ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion .section-heading-reveal {
+    animation: none;
+    opacity: 1;
   }
 }

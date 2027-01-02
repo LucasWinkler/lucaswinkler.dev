@@ -1,0 +1,125 @@
+.work-list {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.work-item__media {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+}
+
+.work-item__media picture,
+.work-item__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.work-item__media img {
+  max-width: none;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.work-item__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.work-item__title {
+  margin: 0;
+  font-family: var(--font-inter-display);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+}
+
+.work-item__description {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.work-item__stack {
+  margin: 8px 0 0;
+  color: #5b5751;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.work-item__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-item__link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .work-item__link:hover {
+    text-decoration-color: var(--color-text-muted);
+  }
+}
+
+@media (width >= 48rem) {
+  .work-list {
+    gap: 64px;
+  }
+
+  .work-item {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .work-item__media,
+  .work-item__body {
+    grid-column: span 6;
+  }
+}
+
+@media (width >= 64rem) {
+  .work-item {
+    gap: 32px;
+  }
+
+  .work-item__media {
+    grid-column: span 7;
+  }
+
+  .work-item__body {
+    grid-column: span 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-item__link {
+    transition: none;
+  }
+}

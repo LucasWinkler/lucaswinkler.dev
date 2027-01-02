@@ -93,7 +93,7 @@ Harness recipe (real handles from this repo):
 | Primary nav | `#site-header-hero nav[aria-label="Primary"]` links `Work` / `Experience` (smooth-scroll; hash cleared — assert section-in-view / `aria-current`) |
 | Icon links | `aria-label` `Email` / `GitHub (opens in new tab)` |
 | Mobile menu | `#site-header-hero button.site-header__menu-toggle` (sr-only name `Menu`), panel `#site-header-menu-hero` |
-| Selected Work | `#selected-work` / `#selected-work-heading`; collapsed panel role `button` name `Show GolfNorth International details`; expanded role `region` |
+| Selected Work | `#selected-work` / `#selected-work-heading`; static articles for Tee On, GolfNorth International, 9Fore Distributing, EventCaddy; visit links `Visit <domain> ↗` |
 | Contact | `#contact` mailto `hello@lucaswinkler.dev`; GitHub `https://github.com/lucaswinkler` |
 | 404 | unknown path → `#error-heading`; role `link` name `Back to homepage` |
 
@@ -110,7 +110,7 @@ Each drive writes:
 
 **Proof standards**
 
-- Exercise the real visitor path (nav click, menu open, panel activate, 404 CTA). Do not jump via test-only hooks or internal setters — the site has none.
+- Exercise the real visitor path (nav click, menu open, visit-link focus, 404 CTA). Do not jump via test-only hooks or internal setters — the site has none.
 - Capture the action **and** the resulting state (before/after screenshots where the driver provides them).
 - A green HTTP check alone is not proof of a UI feature.
 - Cleanup must not delete evidence.

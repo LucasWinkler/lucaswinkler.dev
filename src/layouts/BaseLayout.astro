@@ -46,6 +46,11 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
     <Font cssVariable='--font-inter' preload={[{ style: 'normal' }]} />
     <Font cssVariable='--font-libre-baskerville' preload={[{ style: 'italic', weight: 600 }]} />
     <title>{title}</title>
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+      }
+    </script>
   </head>
   <body>
     <a href={skipTarget} class='skip-link'>Skip to content</a>

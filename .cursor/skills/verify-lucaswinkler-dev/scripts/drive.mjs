@@ -373,11 +373,63 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   };
 }
 
+const selectedWorkProjects = [
+  { name: 'Tee On', domain: 'teeon.com', href: 'https://www.teeon.com' },
+  { name: 'GolfNorth International', domain: 'golfnorthinternational.com', href: 'https://golfnorthinternational.com' },
+  { name: '9Fore Distributing', domain: '9fore.ca', href: 'https://9fore.ca' },
+  { name: 'EventCaddy', domain: 'eventcaddy.com', href: 'https://www.eventcaddy.com' },
+];
+
+const selectedWorkPlaceholder = '[Lucas: 2-sentence description — what it is, what you built]';
+
+async function assertStaticWorkList(page) {
+  const showButtons = page.getByRole('button', { name: /Show .+ details/ });
+  const showButtonCount = await showButtons.count();
+  if (showButtonCount !== 0) {
+    throw new Error(`Expected no Show-details buttons, found ${showButtonCount}`);
+  }
+
+  const hrefs = {};
+  for (const project of selectedWorkProjects) {
+    const heading = page.getByRole('heading', { level: 3, name: project.name });
+    await heading.scrollIntoViewIfNeeded();
+    await heading.waitFor({ state: 'visible' });
+    const article = page.locator('article.work-item', { has: heading });
+    const description = (await article.locator('.work-item__description').innerText()).trim();
+    if (description !== selectedWorkPlaceholder) {
+      throw new Error(`Unexpected ${project.name} description: ${description}`);
+    }
+    const cover = article.locator(`img[alt="${project.name} website"]`);
+    await cover.waitFor({ state: 'visible' });
+    const link = article.getByRole('link', { name: `Visit ${project.domain} ↗` });
+    const href = await link.getAttribute('href');
+    if (href !== project.href) {
+      throw new Error(`${project.name} href mismatch: ${href}`);
+    }
+    hrefs[project.name] = href;
+  }
+
+  const overflowX = await page.evaluate(() => {
+    const list = document.querySelector('#selected-work .work-list');
+    if (!list) {
+      return null;
+    }
+    return list.scrollWidth - list.clientWidth;
+  });
+  if (overflowX === null) {
+    throw new Error('Missing #selected-work .work-list');
+  }
+  if (overflowX > 1) {
+    throw new Error(`Selected Work list scrolls horizontally by ${overflowX}px`);
+  }
+
+  return { showButtonCount, hrefs, overflowX };
+}
+
 async function driveSelectedWork(page, baseUrl, evidenceDir) {
   const errors = await collectConsoleErrors(page);
   const screenshots = [];
 
-  // Entry point: Primary Work link (smooth-scroll; hash cleared on purpose)
   await page.setViewportSize(DESKTOP);
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
   await page.locator('#site-header-hero nav[aria-label="Primary"] a.site-header__link', { hasText: 'Work' }).click();
@@ -385,95 +437,37 @@ async function driveSelectedWork(page, baseUrl, evidenceDir) {
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
   screenshots.push(await shot(page, evidenceDir, 'selected-work', '01-via-primary-work.png'));
 
-  // Entry point: direct hash
   await page.goto(`${baseUrl}/#selected-work`, { waitUntil: 'networkidle' });
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  const desktop = await assertStaticWorkList(page);
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '02-desktop-static-list.png'));
 
-  // Desktop click activation
-  const golfNorthButton = page.getByRole('button', { name: 'Show GolfNorth International details' });
-  await golfNorthButton.scrollIntoViewIfNeeded();
-  screenshots.push(await shot(page, evidenceDir, 'selected-work', '02-desktop-before-click.png'));
-  await golfNorthButton.click();
-  const golfRegion = page.getByRole('region', { name: 'GolfNorth International' });
-  await golfRegion.waitFor({ state: 'visible' });
-  const live = page.locator('#selected-work .sr-only[aria-live="polite"]');
-  await page.waitForFunction(
-    el => (el?.textContent || '').includes('GolfNorth International details expanded'),
-    await live.elementHandle(),
-  );
-  const clickHref = await golfRegion
-    .getByRole('link', { name: 'GolfNorth International (opens in new tab)' })
-    .getAttribute('href');
-  if (clickHref !== 'https://golfnorthinternational.com') {
-    throw new Error(`Unexpected GolfNorth href after click: ${clickHref}`);
+  const teeOnLink = page.getByRole('link', { name: 'Visit teeon.com ↗' });
+  await teeOnLink.focus();
+  const focusedName = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? null);
+  if (focusedName !== 'Visit teeon.com ↗') {
+    throw new Error(`Expected Tee On visit link focused, got ${focusedName}`);
   }
-  screenshots.push(await shot(page, evidenceDir, 'selected-work', '03-desktop-after-click.png'));
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '03-desktop-visit-focus.png'));
 
-  // Desktop keyboard activation (Enter on collapsed panel)
-  const nineForeButton = page.getByRole('button', { name: 'Show 9Fore Distributing details' });
-  await nineForeButton.focus();
-  await page.keyboard.press('Enter');
-  const nineForeRegion = page.getByRole('region', { name: '9Fore Distributing' });
-  await nineForeRegion.waitFor({ state: 'visible' });
-  await page.waitForFunction(
-    el => (el?.textContent || '').includes('9Fore Distributing details expanded'),
-    await live.elementHandle(),
-  );
-  const keyboardHref = await nineForeRegion
-    .getByRole('link', { name: '9Fore Distributing (opens in new tab)' })
-    .getAttribute('href');
-  if (keyboardHref !== 'https://9fore.ca') {
-    throw new Error(`Unexpected 9Fore href after keyboard activate: ${keyboardHref}`);
-  }
-  screenshots.push(await shot(page, evidenceDir, 'selected-work', '04-desktop-keyboard.png'));
-
-  // Mobile: panels are always regions; scroll the horizontal list
   await page.setViewportSize(MOBILE);
   await page.goto(`${baseUrl}/#selected-work`, { waitUntil: 'networkidle' });
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
-
-  const showButtons = page.getByRole('button', { name: /Show .+ details/ });
-  const showButtonCount = await showButtons.count();
-  if (showButtonCount !== 0) {
-    throw new Error(`Expected no collapsed Show-details buttons on mobile, found ${showButtonCount}`);
-  }
-
-  const brands = [
-    { name: 'Tee On', href: 'https://www.teeon.com' },
-    { name: 'GolfNorth International', href: 'https://golfnorthinternational.com' },
-    { name: '9Fore Distributing', href: 'https://9fore.ca' },
-    { name: 'EventCaddy', href: 'https://www.eventcaddy.com' },
-  ];
-
-  for (const brand of brands) {
-    const region = page.getByRole('region', { name: brand.name });
-    await region.scrollIntoViewIfNeeded();
-    await region.waitFor({ state: 'visible' });
-    const href = await region.getByRole('link', { name: `${brand.name} (opens in new tab)` }).getAttribute('href');
-    if (href !== brand.href) {
-      throw new Error(`Mobile ${brand.name} href mismatch: ${href}`);
-    }
-  }
-
-  // Scroll the work list to the last panel for proof of horizontal browse
-  await page.evaluate(() => {
-    const list = document.querySelector('#selected-work .work-list');
-    if (list) {
-      list.scrollLeft = list.scrollWidth;
-    }
-  });
-  await page.getByRole('region', { name: 'EventCaddy' }).waitFor({ state: 'visible' });
-  screenshots.push(await shot(page, evidenceDir, 'selected-work', '05-mobile-regions.png'));
+  const mobile = await assertStaticWorkList(page);
+  screenshots.push(await shot(page, evidenceDir, 'selected-work', '04-mobile-static-list.png'));
 
   return {
     feature: 'selected-work',
     action:
-      'Entered via Primary Work and /#selected-work; desktop click + Enter activation; mobile always-expanded regions with horizontal scroll',
+      'Entered via Primary Work and /#selected-work; asserted the static four-project list on desktop and mobile; focused the Tee On visit link',
     observed: {
-      clickHref,
-      keyboardHref,
-      mobileShowButtonCount: showButtonCount,
-      liveMessage: (await live.innerText()).trim(),
+      desktopHrefs: desktop.hrefs,
+      mobileHrefs: mobile.hrefs,
+      showButtonCount: desktop.showButtonCount,
+      mobileShowButtonCount: mobile.showButtonCount,
+      desktopOverflowX: desktop.overflowX,
+      mobileOverflowX: mobile.overflowX,
+      focusedVisitLink: focusedName,
       consoleErrors: errors,
     },
     screenshots,

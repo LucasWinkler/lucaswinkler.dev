@@ -10,12 +10,15 @@ type SelectedWorkSourceItem = Omit<SelectedWorkItem, 'image'> & {
   coverImage?: ImageMetadata;
 };
 
+export const selectedWorkPlaceholder = '[Lucas: 2-sentence description — what it is, what you built]';
+
 export const selectedWork: SelectedWorkSourceItem[] = [
   {
     id: 'tee-on',
     brand: 'Tee On',
     domain: 'teeon.com',
     url: 'https://www.teeon.com',
+    description: selectedWorkPlaceholder,
     tech: ['React', 'TS', 'SCSS', 'GSAP'],
     coverImage: teeonCoverImage,
     logo: '/images/tee-on.svg',
@@ -27,6 +30,7 @@ export const selectedWork: SelectedWorkSourceItem[] = [
     brand: 'GolfNorth International',
     domain: 'golfnorthinternational.com',
     url: 'https://golfnorthinternational.com',
+    description: selectedWorkPlaceholder,
     tech: ['Astro', 'TS', 'SCSS', 'GSAP'],
     coverImage: golfNorthCoverImage,
     logo: '/images/golfnorth-international.svg',
@@ -37,6 +41,7 @@ export const selectedWork: SelectedWorkSourceItem[] = [
     brand: '9Fore Distributing',
     domain: '9fore.ca',
     url: 'https://9fore.ca',
+    description: selectedWorkPlaceholder,
     tech: ['Astro', 'TS', 'SCSS', 'GSAP'],
     coverImage: nineForeCoverImage,
     logo: '/images/9fore.svg',
@@ -48,9 +53,14 @@ export const selectedWork: SelectedWorkSourceItem[] = [
     brand: 'EventCaddy',
     domain: 'eventcaddy.com',
     url: 'https://www.eventcaddy.com',
+    description: selectedWorkPlaceholder,
     tech: ['Astro', 'TS', 'SCSS'],
     coverImage: eventcaddyCoverImage,
     logo: '/images/eventcaddy.svg',
     brandColor: '#1E241D',
   },
 ];
+
+export function formatWorkTech(tech: readonly string[]): string {
+  return tech.map(item => (item === 'TS' ? 'TypeScript' : item)).join(', ');
+}
