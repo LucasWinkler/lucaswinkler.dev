@@ -267,8 +267,15 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
   await assertStickyHiddenAtTop(page);
   await heroPrimary.locator('a.site-header__link', { hasText: 'Contact' }).click();
-  await waitForSectionInView(page, 'contact');
   await page.locator('#contact-heading').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => {
+    const contact = document.getElementById('contact');
+    if (!contact) {
+      return false;
+    }
+    const rect = contact.getBoundingClientRect();
+    return rect.top < window.innerHeight && rect.bottom > 0;
+  });
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '02b-desktop-contact.png'));
 
   // Desktop Primary Email / GitHub icons (from a fresh top-of-page hero header)

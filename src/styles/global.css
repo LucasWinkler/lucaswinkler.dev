@@ -334,6 +334,8 @@
     line-height: var(--leading-tight);
     font-weight: 600;
     letter-spacing: var(--tracking-tighter);
+    overflow-wrap: break-word;
+    max-width: 100%;
   }
 
   .type-section-lead {

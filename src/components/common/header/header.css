@@ -390,6 +390,23 @@
   padding-inline: 0.625rem;
 }
 
+@media (width < 40rem) {
+  .site-header__inner {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .site-header__brand {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .site-header__menu {
+    margin-inline-start: auto;
+  }
+}
+
 @media (width >= 40rem) {
   .site-header__brand {
     padding-inline: 0.75rem;
