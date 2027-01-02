@@ -1,11 +1,53 @@
 ---
-import { MotionExperienceSection } from '@/components/widgets/MotionExperienceSection';
 import { education } from '@/data/education';
 import { experience } from '@/data/experience';
+import { formatDateRangeParts } from '@/lib/experience';
 ---
 
-<section id='experience' class='py-(--space-section-y) px-(--section-padding-x)' aria-labelledby='experience-heading'>
-  <div class='section-inner'>
-    <MotionExperienceSection client:visible title='Experience' experience={experience} education={education} />
+<section id='experience' class='section experience' aria-labelledby='experience-heading'>
+  <header class='section-header'>
+    <h2 id='experience-heading' class='type-h2'>Experience & Education</h2>
+  </header>
+
+  <h3 class='ledger-label'>Work</h3>
+  <div class='ledger'>
+    {
+      experience.map(item => {
+        const dates = formatDateRangeParts(item.start, item.end);
+        return (
+          <article class='ledger-row'>
+            <p class='ledger-dates'>
+              {dates.start} – {dates.end}
+            </p>
+            <div>
+              <p class='ledger-role'>{item.role}</p>
+              <p class='ledger-place'>
+                {item.company} — {item.location}
+              </p>
+              <ul class='ledger-bullets'>
+                {item.bullets.map(bullet => (
+                  <li class='placeholder'>{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <h3 class='ledger-label'>Education</h3>
+  <div class='ledger'>
+    {
+      education.map(item => (
+        <article class='ledger-row'>
+          <p class='ledger-dates'>{item.location}</p>
+          <div>
+            <p class='ledger-role'>{item.credential}</p>
+            <p class='ledger-place'>{item.institution}</p>
+          </div>
+        </article>
+      ))
+    }
   </div>
 </section>

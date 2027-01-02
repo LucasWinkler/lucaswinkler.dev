@@ -5,6 +5,7 @@ export type ExperienceItem = {
   location: string;
   start: string;
   end: string | null;
+  bullets: string[];
 };
 
 export type EducationItem = {

@@ -1,19 +1,19 @@
 ---
-import HeaderSticky from '@/components/common/header/HeaderSticky.astro';
-import ContactCta from '@/components/sections/ContactCta.astro';
+import SiteRail from '@/components/rail/SiteRail.astro';
+import TopBar from '@/components/rail/TopBar.astro';
+import Contact from '@/components/sections/Contact.astro';
 import Experience from '@/components/sections/Experience.astro';
-import Footer from '@/components/sections/Footer.astro';
-import Hero from '@/components/sections/hero/Hero.astro';
+import Overview from '@/components/sections/Overview.astro';
 import SelectedWork from '@/components/sections/SelectedWork.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteDescription } from '@/data/bio';
 ---
 
-<BaseLayout title='Lucas Winkler — Software Developer' description={siteDescription} skipTarget='#hero-heading'>
-  <HeaderSticky slot='before-content' />
-  <Hero />
+<BaseLayout title='Lucas Winkler — Software Developer' description={siteDescription}>
+  <SiteRail slot='rail' />
+  <TopBar slot='topbar' />
+  <Overview />
   <SelectedWork />
   <Experience />
-  <ContactCta />
-  <Footer slot='after-content' />
+  <Contact />
 </BaseLayout>

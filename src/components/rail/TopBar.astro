@@ -1,0 +1,35 @@
+---
+import { KitchenerClock } from '@/components/islands/KitchenerClock';
+import { MobileMenu } from '@/components/islands/MobileMenu';
+import { navItems, siteName } from '@/data/nav';
+import { clockFallback } from '@/data/site';
+---
+
+<header class='topbar'>
+  <a class='topbar__brand' href='/'>{siteName}</a>
+  <nav class='topbar__nav' aria-label='Primary'>
+    {
+      navItems
+        .filter(item => item.id !== 'overview')
+        .map(item => (
+          <a href={item.href} data-nav-link={item.id}>
+            {item.label}
+          </a>
+        ))
+    }
+  </nav>
+  <div class='topbar__clock'>
+    <KitchenerClock client:load fallback={clockFallback} variant='pill' />
+  </div>
+  <MobileMenu client:load items={navItems} />
+</header>
+
+<nav class='mobile-nav-fallback' aria-label='Primary'>
+  {
+    navItems.map(item => (
+      <a href={item.href} data-nav-link={item.id}>
+        {item.label}
+      </a>
+    ))
+  }
+</nav>

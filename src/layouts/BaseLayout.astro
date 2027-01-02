@@ -2,35 +2,33 @@
 import '@/styles/global.css';
 
 import Analytics from '@vercel/analytics/astro';
-import { Font, getImage } from 'astro:assets';
+import { Font } from 'astro:assets';
 
 import Seo from '@/components/common/Seo.astro';
-import { themeColor } from '@/data/site';
-import noiseTexture from '@/assets/textures/noise.png';
+import { CopyEmail } from '@/components/islands/CopyEmail';
+import { email, themeColor } from '@/data/site';
 
 interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
-  skipTarget?: string;
   noindex?: boolean;
   includeSchema?: boolean;
+  showChrome?: boolean;
 }
 
 const {
   title = 'Lucas Winkler',
   description = '',
   canonicalPath,
-  skipTarget = '#content',
   noindex = false,
   includeSchema = true,
+  showChrome = true,
 } = Astro.props;
-
-const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 40, width: 256 });
 ---
 
 <!doctype html>
-<html lang='en' style={`--noise-tile: url(${noiseTile.src})`}>
+<html lang='en'>
   <head>
     <meta charset='utf-8' />
     <link rel='icon' type='image/png' href='/favicon-96x96.png' sizes='96x96' />
@@ -43,22 +41,35 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
     {noindex ? <meta name='robots' content='noindex, nofollow' /> : null}
     {description ? <meta name='description' content={description} /> : null}
     <Seo title={title} description={description} canonicalPath={canonicalPath} includeSchema={includeSchema} />
-    <Font cssVariable='--font-inter' preload={[{ style: 'normal' }]} />
-    <Font cssVariable='--font-libre-baskerville' preload={[{ style: 'italic', weight: 600 }]} />
+    <Font cssVariable='--font-jakarta' preload />
+    <Font cssVariable='--font-jetbrains' preload />
     <title>{title}</title>
   </head>
   <body>
-    <a href={skipTarget} class='skip-link'>Skip to content</a>
-    <slot name='before-content' />
-    <main id='content' tabindex='-1'>
-      <slot />
-    </main>
-    <slot name='after-content' />
+    <a href='#main' class='skip-link'>Skip to content</a>
+    {
+      showChrome ? (
+        <div class='shell'>
+          <slot name='rail' />
+          <div class='shell__main'>
+            <slot name='topbar' />
+            <main id='main' class='page-main' tabindex='-1'>
+              <slot />
+            </main>
+          </div>
+        </div>
+      ) : (
+        <main id='main' tabindex='-1'>
+          <slot />
+        </main>
+      )
+    }
+    <CopyEmail client:load email={email} />
     <Analytics />
     <script>
-      import { initPageScripts } from '@/lib/page-init';
+      import { initNavActive } from '@/lib/nav-active';
 
-      initPageScripts();
+      initNavActive();
     </script>
   </body>
 </html>

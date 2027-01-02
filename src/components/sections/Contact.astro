@@ -1,0 +1,20 @@
+---
+import { resumePlaceholder } from '@/data/contact';
+import { email, githubUrl, linkedInUrl, siteName } from '@/data/site';
+
+const year = new Date().getFullYear();
+---
+
+<section id='contact' class='section contact' aria-labelledby='contact-heading'>
+  <h2 id='contact-heading' class='type-h2'>Contact</h2>
+  <div class='contact-email-row'>
+    <a class='contact-email' href={`mailto:${email}`}>{email}</a>
+    <button class='btn btn--secondary' type='button' data-copy-email>Copy email</button>
+  </div>
+  <div class='contact-links'>
+    <a class='footer-link' href={githubUrl} target='_blank' rel='noopener noreferrer'>GitHub ↗</a>
+    <a class='footer-link' href={linkedInUrl} target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>
+    <span class='placeholder'>{resumePlaceholder}</span>
+  </div>
+  <p class='copyright'>© {year} {siteName}</p>
+</section>

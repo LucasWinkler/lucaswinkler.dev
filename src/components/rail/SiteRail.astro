@@ -1,0 +1,35 @@
+---
+import { KitchenerClock } from '@/components/islands/KitchenerClock';
+import { navItems, siteName } from '@/data/nav';
+import { clockFallback, email, githubUrl, jobTitle, linkedInUrl } from '@/data/site';
+---
+
+<aside class='site-rail' aria-label='Site navigation'>
+  <a class='rail-brand' href='/#overview'>
+    <span class='rail-brand__name'>{siteName}</span>
+    <span class='rail-brand__role'>{jobTitle}</span>
+  </a>
+
+  <nav class='rail-nav' aria-label='Primary'>
+    {
+      navItems.map(item => (
+        <a href={item.href} data-nav-link={item.id}>
+          <span class='rail-nav__dot' aria-hidden='true' />
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class='rail-meta'>
+    <KitchenerClock client:load fallback={clockFallback} variant='card' />
+    <div class='rail-email'>
+      <a href={`mailto:${email}`}>{email}</a>
+      <button class='kbd' type='button' data-copy-email aria-label='Copy email'>C</button>
+    </div>
+    <div class='rail-links'>
+      <a href={githubUrl} target='_blank' rel='noopener noreferrer'>GitHub ↗</a>
+      <a href={linkedInUrl} target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>
+    </div>
+  </div>
+</aside>

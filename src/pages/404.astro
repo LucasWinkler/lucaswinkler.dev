@@ -1,16 +1,20 @@
 ---
-import ErrorHero from '@/components/sections/error-hero/ErrorHero.astro';
-import Footer from '@/components/sections/Footer.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title='Page Not Found — Lucas Winkler'
-  description='That page does not exist. Head back to the homepage to explore work and experience.'
+  description="The link you followed doesn't exist or has moved."
   canonicalPath='/404'
-  skipTarget='#error-heading'
   noindex
-  includeSchema={false}>
-  <ErrorHero />
-  <Footer slot='after-content' />
+  includeSchema={false}
+  showChrome={false}>
+  <div class='not-found'>
+    <div class='not-found__card'>
+      <p class='not-found__eyebrow'>404</p>
+      <h1 id='error-heading' tabindex='-1'>Page not found.</h1>
+      <p>The link you followed doesn't exist or has moved.</p>
+      <a class='btn btn--primary' href='/'>Back to home</a>
+    </div>
+  </div>
 </BaseLayout>

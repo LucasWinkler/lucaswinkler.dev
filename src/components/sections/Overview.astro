@@ -1,0 +1,35 @@
+---
+import { KitchenerClock } from '@/components/islands/KitchenerClock';
+import { hero, heroClient, heroEmployer, heroMeta } from '@/data/bio';
+import { clockFallback, jobTitle } from '@/data/site';
+---
+
+<section id='overview' class='section hero' aria-labelledby='hero-heading'>
+  <KitchenerClock client:load fallback={clockFallback} variant='pill' />
+  <h1 id='hero-heading' class='type-h1' tabindex='-1'>{hero.headline}</h1>
+  <p class='hero__intro'>
+    {hero.intro.before}
+    <a href={heroEmployer.url} target='_blank' rel='noopener noreferrer'>{heroEmployer.name}</a>
+    {hero.intro.middle}
+    <a href={heroClient.url} target='_blank' rel='noopener noreferrer'>{heroClient.name}</a>
+    {hero.intro.after}
+  </p>
+  <div class='hero__actions'>
+    <a class='btn btn--primary' href='/#work'>View work</a>
+    <button class='btn btn--secondary' type='button' data-copy-email>Copy email (C)</button>
+  </div>
+  <div class='hero-meta'>
+    <div>
+      <p class='hero-meta__label'>{heroMeta.roleLabel}</p>
+      <p class='hero-meta__value'>{jobTitle}</p>
+    </div>
+    <div>
+      <p class='hero-meta__label'>{heroMeta.stackLabel}</p>
+      <p class='hero-meta__value'>{heroMeta.stack}</p>
+    </div>
+    <div>
+      <p class='hero-meta__label'>{heroMeta.locationLabel}</p>
+      <p class='hero-meta__value'>{heroMeta.location}</p>
+    </div>
+  </div>
+</section>

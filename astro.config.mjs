@@ -40,45 +40,29 @@ export default defineConfig({
 
   fonts: [
     {
-      provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      options: {
-        variants: [
-          {
-            weight: '100 900',
-            style: 'normal',
-            src: ['./src/assets/fonts/InterVariable.woff2'],
-            display: 'swap',
-          },
-        ],
-      },
+      provider: fontProviders.google(),
+      name: 'Plus Jakarta Sans',
+      cssVariable: '--font-jakarta',
+      weights: ['400', '500', '600'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', '-apple-system', 'sans-serif'],
     },
     {
-      provider: fontProviders.local(),
-      name: 'Libre Baskerville',
-      cssVariable: '--font-libre-baskerville',
-      fallbacks: ['serif'],
-      options: {
-        variants: [
-          {
-            weight: '400 700',
-            style: 'italic',
-            src: ['./src/assets/fonts/LibreBaskerville-Italic-VariableFont_wght.woff2'],
-            display: 'swap',
-          },
-        ],
-      },
+      provider: fontProviders.google(),
+      name: 'JetBrains Mono',
+      cssVariable: '--font-jetbrains',
+      weights: ['400', '500'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
     },
   ],
 
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      dedupe: ['react', 'react-dom', 'motion'],
-    },
-    optimizeDeps: {
-      include: ['motion/react'],
+      dedupe: ['react', 'react-dom'],
     },
   },
 });

@@ -1,3 +1,8 @@
+export const breakpointPx = {
+  tablet: 768,
+  desktop: 1024,
+} as const;
+
 export const breakpointRem = {
   xs: '30rem',
   sm: '40rem',

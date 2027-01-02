@@ -8,6 +8,7 @@ export const experience: ExperienceItem[] = [
     location: 'Kitchener, ON (Hybrid)',
     start: '2026-01',
     end: null,
+    bullets: ['[Lucas: 1–2 bullets on what you built and owned.]'],
   },
   {
     id: 'cashin',
@@ -16,6 +17,7 @@ export const experience: ExperienceItem[] = [
     location: 'Remote',
     start: '2025-07',
     end: '2025-12',
+    bullets: ['[Lucas: 1–2 bullets on what you built and owned.]'],
   },
   {
     id: 'skill4skill',
@@ -24,5 +26,6 @@ export const experience: ExperienceItem[] = [
     location: 'Remote',
     start: '2025-04',
     end: '2025-11',
+    bullets: ['[Lucas: 1–2 bullets on what you built and owned.]'],
   },
 ];

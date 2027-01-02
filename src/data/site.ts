@@ -30,7 +30,7 @@ export const locale = 'en_US';
 
 export const localeLanguage = 'en-US';
 
-export const themeColor = '#fcfcfb';
+export const themeColor = '#F8F7F4';
 
 export const knowsAbout = [
   'React',
@@ -43,3 +43,5 @@ export const knowsAbout = [
 ] as const;
 
 export const jobTitle = 'Software Developer';
+
+export const clockFallback = 'Kitchener, ON · EST/EDT';
