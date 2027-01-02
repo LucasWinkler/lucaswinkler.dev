@@ -30,6 +30,6 @@ Preconditions:
 
 ## Gotchas
 
-- The sticky header (`#site-header-sticky`) starts with `data-visible="false"` and `inert` until the hero scrolls away — assert against `#site-header-hero` on first paint.
+- The sticky header (`#site-header-sticky`) starts with `data-visible="false"` and `inert` until `#site-header-hero` leaves the viewport — assert against `#site-header-hero` on first paint.
 - Hero intro employer/client controls are logo links with aria-labels `Tee On (opens in new tab)` and `GolfNorth (opens in new tab)`; do not require visible text for those names.
 - Motion/shader canvases may paint after first contentful paint; wait on `#hero-heading` and `[data-hero-image]`, not on canvas pixels.

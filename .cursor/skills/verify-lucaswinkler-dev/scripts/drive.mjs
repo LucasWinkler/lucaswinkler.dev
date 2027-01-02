@@ -118,7 +118,9 @@ async function waitForSectionInView(page, sectionId) {
       return false;
     }
     const rect = el.getBoundingClientRect();
-    return rect.top < window.innerHeight && rect.bottom > 0;
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    // In-page jumps settle near scroll-padding; ignore sections that only peek into the lower viewport.
+    return rect.top <= pad + 48 && rect.bottom > pad;
   }, sectionId);
 }
 
@@ -137,14 +139,27 @@ async function waitForNavCurrent(page, scopeSelector, label) {
   );
 }
 
-async function revealStickyHeader(page) {
-  await page.evaluate(() => {
-    const experience = document.getElementById('experience');
-    experience?.scrollIntoView({ block: 'start' });
-  });
+async function assertStickyHiddenAtTop(page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction(() => {
     const sticky = document.getElementById('site-header-sticky');
-    return sticky?.dataset.visible === 'true' && !sticky.hasAttribute('inert');
+    return (
+      window.scrollY === 0 &&
+      sticky?.dataset.visible === 'false' &&
+      sticky.hasAttribute('inert')
+    );
+  });
+}
+
+async function assertStickyRevealed(page) {
+  await page.waitForFunction(() => {
+    const sticky = document.getElementById('site-header-sticky');
+    const hero = document.getElementById('site-header-hero');
+    return (
+      sticky?.dataset.visible === 'true' &&
+      !sticky.hasAttribute('inert') &&
+      hero?.hasAttribute('inert') === true
+    );
   });
 }
 
@@ -220,23 +235,29 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   await page.setViewportSize(DESKTOP);
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
+  await assertStickyHiddenAtTop(page);
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '00-top-sticky-hidden.png'));
+
   const heroPrimary = page.locator('#site-header-hero nav[aria-label="Primary"]');
 
-  // Desktop Primary Work / Experience (smooth-scroll clears hash)
+  // Desktop Primary Work reveals sticky once the hero header leaves view
   await heroPrimary.locator('a.site-header__link', { hasText: 'Work' }).click();
+  await assertStickyRevealed(page);
   await waitForSectionInView(page, 'selected-work');
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
   await waitForNavCurrent(page, '#site-header-sticky', 'Work');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '01-desktop-work.png'));
 
-  await revealStickyHeader(page);
   await page.locator('#site-header-sticky nav[aria-label="Primary"] a.site-header__link', { hasText: 'Experience' }).click();
   await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
+  await assertStickyRevealed(page);
   await waitForNavCurrent(page, '#site-header-sticky', 'Experience');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '02-desktop-experience.png'));
 
-  // Desktop Primary Email / GitHub icons
+  // Desktop Primary Email / GitHub icons (from a fresh top-of-page hero header)
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  await assertStickyHiddenAtTop(page);
   const heroEmail = heroPrimary.getByRole('link', { name: 'Email' });
   const heroGithub = heroPrimary.getByRole('link', { name: 'GitHub (opens in new tab)' });
   const heroEmailHref = await heroEmail.getAttribute('href');
@@ -249,20 +270,22 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   }
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '03-desktop-icons.png'));
 
-  // Sticky header after scrolling past the hero
-  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-  await revealStickyHeader(page);
+  // Sticky header Primary destinations after Work reveals it
+  await heroPrimary.locator('a.site-header__link', { hasText: 'Work' }).click();
+  await waitForSectionInView(page, 'selected-work');
+  await assertStickyRevealed(page);
   const stickyPrimary = page.locator('#site-header-sticky nav[aria-label="Primary"]');
   await stickyPrimary.locator('a.site-header__link', { hasText: 'Work' }).click();
   await waitForSectionInView(page, 'selected-work');
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  await assertStickyRevealed(page);
   await waitForNavCurrent(page, '#site-header-sticky', 'Work');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '04-sticky-work.png'));
 
-  await revealStickyHeader(page);
   await stickyPrimary.locator('a.site-header__link', { hasText: 'Experience' }).click();
   await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
+  await assertStickyRevealed(page);
   await waitForNavCurrent(page, '#site-header-sticky', 'Experience');
   const stickyEmailHref = await stickyPrimary.getByRole('link', { name: 'Email' }).getAttribute('href');
   const stickyGithubHref = await stickyPrimary
@@ -273,12 +296,15 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   }
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '05-sticky-experience.png'));
 
-  // Mobile menu: Work, Experience, Email, GitHub
+  // Mobile menu: Work reveals sticky; Experience / icons stay available
   await page.setViewportSize(MOBILE);
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await assertStickyHiddenAtTop(page);
 
   let menu = await openActiveMenu(page);
+  if (menu.stickyVisible) {
+    throw new Error('Expected hero menu at scrollY=0');
+  }
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '06-mobile-menu-open.png'));
 
   const menuEmailHref = await menu.panel.getByRole('link', { name: 'Email' }).getAttribute('href');
@@ -289,6 +315,17 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
     throw new Error(`Mobile menu icon hrefs mismatch: email=${menuEmailHref} github=${menuGithubHref}`);
   }
 
+  await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
+  await assertStickyRevealed(page);
+  await waitForSectionInView(page, 'selected-work');
+  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '07-mobile-menu-work.png'));
+
+  // Sticky owns the chrome — reopen Menu and jump to Experience.
+  menu = await openActiveMenu(page);
+  if (!menu.stickyVisible) {
+    throw new Error('Expected sticky menu after hero Menu → Work');
+  }
   await menu.panel.locator('a.site-header__menu-link', { hasText: 'Experience' }).click();
   await page.waitForFunction(root => {
     const toggle = document.querySelector(`${root} button.site-header__menu-toggle`);
@@ -296,29 +333,19 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   }, menu.root);
   await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
-  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '07-mobile-menu-experience.png'));
+  await assertStickyRevealed(page);
+  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '08-mobile-menu-experience.png'));
 
-  // After scrolling to Experience, sticky owns the chrome — reopen via the active menu.
-  menu = await openActiveMenu(page);
-  await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
-  await page.waitForFunction(root => {
-    const toggle = document.querySelector(`${root} button.site-header__menu-toggle`);
-    return toggle?.getAttribute('aria-expanded') === 'false';
-  }, menu.root);
-  await waitForSectionInView(page, 'selected-work');
-  await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
-  screenshots.push(await shot(page, evidenceDir, 'primary-nav', '08-mobile-menu-work.png'));
-
-  // Sticky mobile menu after scrolling past hero (explicit sticky path)
-  await revealStickyHeader(page);
+  // Sticky mobile menu stays interactive after Experience → Work
   menu = await openActiveMenu(page);
   if (!menu.stickyVisible) {
-    throw new Error('Expected sticky menu after revealStickyHeader');
+    throw new Error('Expected sticky menu after Experience jump');
   }
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '09-sticky-mobile-menu.png'));
   await menu.panel.locator('a.site-header__menu-link', { hasText: 'Work' }).click();
   await waitForSectionInView(page, 'selected-work');
   await page.locator('#selected-work-heading').waitFor({ state: 'visible' });
+  await assertStickyRevealed(page);
 
   return {
     feature: 'primary-nav',
@@ -328,6 +355,12 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
       finalUrl: page.url(),
       finalHash: await page.evaluate(() => location.hash),
       selectedWorkVisible: await page.locator('#selected-work-heading').isVisible(),
+      stickyVisible: await page.evaluate(
+        () => document.getElementById('site-header-sticky')?.dataset.visible === 'true',
+      ),
+      stickyInert: await page.evaluate(() =>
+        document.getElementById('site-header-sticky')?.hasAttribute('inert'),
+      ),
       heroEmailHref,
       heroGithubHref,
       stickyEmailHref,
