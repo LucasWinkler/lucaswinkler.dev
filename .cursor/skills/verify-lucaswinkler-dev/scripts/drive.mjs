@@ -229,6 +229,7 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   await waitForNavCurrent(page, '#site-header-sticky', 'Work');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '01-desktop-work.png'));
 
+  await revealStickyHeader(page);
   await page.locator('#site-header-sticky nav[aria-label="Primary"] a.site-header__link', { hasText: 'Experience' }).click();
   await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
@@ -258,6 +259,7 @@ async function drivePrimaryNav(page, baseUrl, evidenceDir) {
   await waitForNavCurrent(page, '#site-header-sticky', 'Work');
   screenshots.push(await shot(page, evidenceDir, 'primary-nav', '04-sticky-work.png'));
 
+  await revealStickyHeader(page);
   await stickyPrimary.locator('a.site-header__link', { hasText: 'Experience' }).click();
   await waitForSectionInView(page, 'experience');
   await page.locator('#experience-heading').waitFor({ state: 'visible' });
