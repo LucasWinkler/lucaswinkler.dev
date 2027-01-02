@@ -1,16 +1,20 @@
 ---
-import ErrorHero from '@/components/sections/error-hero/ErrorHero.astro';
-import Footer from '@/components/sections/Footer.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title='Page Not Found — Lucas Winkler'
-  description='That page does not exist. Head back to the homepage to explore work and experience.'
+  description="This page doesn't exist or the URL has changed."
   canonicalPath='/404'
   skipTarget='#error-heading'
   noindex
   includeSchema={false}>
-  <ErrorHero />
-  <Footer slot='after-content' />
+  <div class='error-page'>
+    <section class='error-sheet' aria-labelledby='error-heading'>
+      <p class='error-kicker'>404</p>
+      <h1 id='error-heading' class='error-title' tabindex='-1'>Page not found.</h1>
+      <p class='error-copy'>This page doesn't exist or the URL has changed.</p>
+      <a class='pill pill-primary' href='/'>Return home</a>
+    </section>
+  </div>
 </BaseLayout>

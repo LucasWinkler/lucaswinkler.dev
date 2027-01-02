@@ -1,0 +1,30 @@
+---
+import { CopyEmail } from '@/components/apple/CopyEmail';
+import { MobileMenu } from '@/components/apple/MobileMenu';
+import { SegmentedNav } from '@/components/apple/SegmentedNav';
+import { navItems, siteName } from '@/data/nav';
+import { email } from '@/data/site';
+---
+
+<header class='site-header'>
+  <div class='page-shell site-header__inner'>
+    <a class='wordmark' href='/'>{siteName}</a>
+    <div class='header-desktop'>
+      <SegmentedNav client:load items={navItems} />
+      <CopyEmail client:load email={email} variant='header' />
+    </div>
+    <MobileMenu client:load items={navItems} />
+    <noscript>
+      <style>
+        .header-desktop,
+        .header-mobile {
+          display: none !important;
+        }
+      </style>
+      <nav class='noscript-nav' aria-label='Primary'>
+        {navItems.map(item => <a href={item.href}>{item.label}</a>)}
+        <a href={`mailto:${email}`}>{email}</a>
+      </nav>
+    </noscript>
+  </div>
+</header>

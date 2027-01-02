@@ -1,0 +1,19 @@
+---
+import { CopyEmail } from '@/components/apple/CopyEmail';
+import { email, githubUrl, linkedInUrl } from '@/data/site';
+---
+
+<section id='contact' class='page-shell contact-block' aria-labelledby='contact-heading'>
+  <div class='contact-sheet'>
+    <h2 id='contact-heading' class='section-heading'>Contact</h2>
+    <div class='contact-email-row'>
+      <a class='contact-email' href={`mailto:${email}`}>{email}</a>
+      <CopyEmail client:load email={email} variant='contact' />
+    </div>
+    <div class='contact-links'>
+      <a href={githubUrl} target='_blank' rel='noopener noreferrer'>GitHub ↗</a>
+      <a href={linkedInUrl} target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>
+      <span class='placeholder'>[Lucas: résumé PDF]</span>
+    </div>
+  </div>
+</section>

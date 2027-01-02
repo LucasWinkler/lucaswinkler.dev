@@ -1,19 +1,19 @@
 ---
-import HeaderSticky from '@/components/common/header/HeaderSticky.astro';
-import ContactCta from '@/components/sections/ContactCta.astro';
-import Experience from '@/components/sections/Experience.astro';
-import Footer from '@/components/sections/Footer.astro';
-import Hero from '@/components/sections/hero/Hero.astro';
-import SelectedWork from '@/components/sections/SelectedWork.astro';
+import Contact from '@/components/apple/Contact.astro';
+import Experience from '@/components/apple/Experience.astro';
+import Footer from '@/components/apple/Footer.astro';
+import Header from '@/components/apple/Header.astro';
+import Hero from '@/components/apple/Hero.astro';
+import Work from '@/components/apple/Work.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteDescription } from '@/data/bio';
 ---
 
 <BaseLayout title='Lucas Winkler — Software Developer' description={siteDescription} skipTarget='#hero-heading'>
-  <HeaderSticky slot='before-content' />
+  <Header slot='before-content' />
   <Hero />
-  <SelectedWork />
+  <Work />
   <Experience />
-  <ContactCta />
+  <Contact />
   <Footer slot='after-content' />
 </BaseLayout>

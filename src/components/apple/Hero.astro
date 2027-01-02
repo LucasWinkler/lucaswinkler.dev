@@ -1,0 +1,19 @@
+---
+import { hero, heroClient, heroEmployer } from '@/data/bio';
+---
+
+<section id='overview' class='page-shell' aria-labelledby='hero-heading'>
+  <div class='hero-sheet'>
+    <h1 id='hero-heading' class='hero-title' tabindex='-1'>{hero.headline}</h1>
+    <p class='hero-intro'>
+      {hero.intro.before}<a href={heroEmployer.url} target='_blank' rel='noopener noreferrer'>{heroEmployer.name}</a>{
+        hero.intro.middle
+      }<a href={heroClient.url} target='_blank' rel='noopener noreferrer'>{heroClient.name}</a>{hero.intro.after}
+    </p>
+    <div class='hero-actions'>
+      <a class='pill pill-primary' href='#work'>View work</a>
+      <a class='pill pill-secondary' href='#contact'>Contact</a>
+      <button type='button' class='pill pill-ghost' data-colophon-trigger='hero'>⌘I Colophon & Motion</button>
+    </div>
+  </div>
+</section>

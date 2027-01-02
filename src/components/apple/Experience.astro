@@ -1,0 +1,49 @@
+---
+import { education } from '@/data/education';
+import { experience } from '@/data/experience';
+import { formatDateRangeParts } from '@/lib/experience';
+
+const rolePlaceholder = '[Lucas: 1–2 bullets on what you built and owned.]';
+---
+
+<section id='experience' class='page-shell section-block' aria-labelledby='experience-heading'>
+  <h2 id='experience-heading' class='section-heading'>Experience</h2>
+  <div class='group-sheet'>
+    {
+      experience.map(item => {
+        const range = formatDateRangeParts(item.start, item.end);
+        return (
+          <div class='group-row'>
+            <p class='group-date'>
+              {range.start} – {range.end}
+            </p>
+            <div>
+              <p class='group-role'>{item.role}</p>
+              <p class='group-meta'>
+                {item.company} — {item.location}
+              </p>
+              <ul class='group-bullets'>
+                <li class='placeholder'>{rolePlaceholder}</li>
+              </ul>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+  <div class='group-sheet'>
+    {
+      education.map(item => (
+        <div class='group-row'>
+          <p class='group-date'>Education</p>
+          <div>
+            <p class='group-role'>{item.credential}</p>
+            <p class='group-meta'>
+              {item.institution} ({item.location})
+            </p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

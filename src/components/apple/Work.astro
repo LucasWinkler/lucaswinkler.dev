@@ -1,0 +1,27 @@
+---
+import { selectedWork, workScreenshotPlaceholder } from '@/data/selected-work';
+---
+
+<section id='work' class='page-shell section-block' aria-labelledby='work-heading'>
+  <div class='work-header'>
+    <h2 id='work-heading' class='section-heading'>Selected Work</h2>
+    <p class='mono-meta'>4 production projects · React & Astro</p>
+  </div>
+  <div class='work-grid'>
+    {
+      selectedWork.map(item => (
+        <article class='project-card'>
+          <div class='project-mat'>
+            <span class='placeholder'>{workScreenshotPlaceholder}</span>
+          </div>
+          <h3 class='project-title'>{item.brand}</h3>
+          <p class='project-copy placeholder'>{item.description}</p>
+          <p class='mono-meta'>{item.tech.join(' · ')}</p>
+          <a class='project-link' href={item.url} target='_blank' rel='noopener noreferrer'>
+            Visit {item.domain} ↗
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</section>

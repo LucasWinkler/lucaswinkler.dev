@@ -6,7 +6,6 @@ import sitemap from '@astrojs/sitemap';
 
 import tailwindcss from '@tailwindcss/vite';
 
-// https://astro.build/config
 export default defineConfig({
   output: 'static',
   site: 'https://lucaswinkler.dev',
@@ -56,15 +55,21 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'Libre Baskerville',
-      cssVariable: '--font-libre-baskerville',
-      fallbacks: ['serif'],
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-ibm-plex-mono',
+      fallbacks: ['ui-monospace', 'SFMono-Regular', 'monospace'],
       options: {
         variants: [
           {
-            weight: '400 700',
-            style: 'italic',
-            src: ['./src/assets/fonts/LibreBaskerville-Italic-VariableFont_wght.woff2'],
+            weight: '400',
+            style: 'normal',
+            src: ['./src/assets/fonts/IBMPlexMono-Regular.woff2'],
+            display: 'swap',
+          },
+          {
+            weight: '500',
+            style: 'normal',
+            src: ['./src/assets/fonts/IBMPlexMono-Medium.woff2'],
             display: 'swap',
           },
         ],

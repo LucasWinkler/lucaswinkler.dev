@@ -2,11 +2,11 @@
 import '@/styles/global.css';
 
 import Analytics from '@vercel/analytics/astro';
-import { Font, getImage } from 'astro:assets';
+import { Font } from 'astro:assets';
 
+import { Colophon } from '@/components/apple/Colophon';
 import Seo from '@/components/common/Seo.astro';
 import { themeColor } from '@/data/site';
-import noiseTexture from '@/assets/textures/noise.png';
 
 interface Props {
   title?: string;
@@ -21,16 +21,14 @@ const {
   title = 'Lucas Winkler',
   description = '',
   canonicalPath,
-  skipTarget = '#content',
+  skipTarget = '#hero-heading',
   noindex = false,
   includeSchema = true,
 } = Astro.props;
-
-const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 40, width: 256 });
 ---
 
 <!doctype html>
-<html lang='en' style={`--noise-tile: url(${noiseTile.src})`}>
+<html lang='en'>
   <head>
     <meta charset='utf-8' />
     <link rel='icon' type='image/png' href='/favicon-96x96.png' sizes='96x96' />
@@ -44,7 +42,7 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
     {description ? <meta name='description' content={description} /> : null}
     <Seo title={title} description={description} canonicalPath={canonicalPath} includeSchema={includeSchema} />
     <Font cssVariable='--font-inter' preload={[{ style: 'normal' }]} />
-    <Font cssVariable='--font-libre-baskerville' preload={[{ style: 'italic', weight: 600 }]} />
+    <Font cssVariable='--font-ibm-plex-mono' preload={[{ style: 'normal', weight: 400 }]} />
     <title>{title}</title>
   </head>
   <body>
@@ -54,11 +52,7 @@ const noiseTile = await getImage({ src: noiseTexture, format: 'webp', quality: 4
       <slot />
     </main>
     <slot name='after-content' />
+    <Colophon client:load />
     <Analytics />
-    <script>
-      import { initPageScripts } from '@/lib/page-init';
-
-      initPageScripts();
-    </script>
   </body>
 </html>
