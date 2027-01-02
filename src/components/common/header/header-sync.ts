@@ -1,22 +1,22 @@
 import { closeAllHeaderMenus } from '@/components/common/header/header-menu';
 
+const HIDE_HYSTERESIS_PX = 8;
+
 let cleanup: (() => void) | undefined;
 
 export function initHeaderSync(): void {
   cleanup?.();
 
-  const heroSection = document.getElementById('hero');
   const stickyHeader = document.getElementById('site-header-sticky');
   const heroHeader = document.getElementById('site-header-hero');
 
-  if (!heroSection || !stickyHeader) {
+  if (!stickyHeader || !heroHeader) {
     cleanup = undefined;
     return;
   }
 
   let ticking = false;
   let stickyVisible = false;
-  let insetOffset = parseFloat(getComputedStyle(heroSection).paddingBottom) || 0;
   const controller = new AbortController();
   const { signal } = controller;
 
@@ -32,28 +32,27 @@ export function initHeaderSync(): void {
     if (visible) {
       stickyHeader.dataset.visible = 'true';
       stickyHeader.removeAttribute('inert');
-      heroHeader?.setAttribute('inert', '');
+      heroHeader.setAttribute('inert', '');
       return;
     }
 
     stickyHeader.dataset.visible = 'false';
     stickyHeader.setAttribute('inert', '');
-    heroHeader?.removeAttribute('inert');
+    heroHeader.removeAttribute('inert');
   };
 
   const syncHeader = () => {
-    const heroBottom = heroSection.getBoundingClientRect().bottom;
-    const hideThreshold = insetOffset + 8;
+    const heroHeaderBottom = heroHeader.getBoundingClientRect().bottom;
 
     if (stickyVisible) {
-      if (heroBottom > hideThreshold) {
+      if (heroHeaderBottom > HIDE_HYSTERESIS_PX) {
         setStickyVisible(false);
       }
 
       return;
     }
 
-    if (heroBottom <= insetOffset) {
+    if (heroHeaderBottom <= 0) {
       setStickyVisible(true);
     }
   };
@@ -74,14 +73,7 @@ export function initHeaderSync(): void {
   syncHeader();
 
   window.addEventListener('scroll', onScroll, { passive: true, signal });
-  window.addEventListener(
-    'resize',
-    () => {
-      insetOffset = parseFloat(getComputedStyle(heroSection).paddingBottom) || 0;
-      syncHeader();
-    },
-    { passive: true, signal },
-  );
+  window.addEventListener('resize', syncHeader, { passive: true, signal });
 
   cleanup = () => {
     controller.abort();

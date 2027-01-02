@@ -69,7 +69,11 @@ function handleMenuKeyDown(event: KeyboardEvent, panel: HTMLElement, toggle: HTM
   }
 }
 
-function closeMenu(panel: HTMLElement, toggle: HTMLButtonElement): void {
+function closeMenu(
+  panel: HTMLElement,
+  toggle: HTMLButtonElement,
+  { restoreFocus = true }: { restoreFocus?: boolean } = {},
+): void {
   if (!panel.classList.contains('is-open')) {
     return;
   }
@@ -78,7 +82,10 @@ function closeMenu(panel: HTMLElement, toggle: HTMLButtonElement): void {
   panel.classList.add('is-closing');
   toggle.setAttribute('aria-expanded', 'false');
   setPanelAccessibility(panel, false);
-  toggle.focus();
+
+  if (restoreFocus) {
+    toggle.focus();
+  }
 
   const bar = panel.closest<HTMLElement>('.site-header__bar');
 
@@ -184,7 +191,7 @@ export function initHeaderMenu(): void {
       link.addEventListener(
         'click',
         () => {
-          closeMenu(panel, toggle);
+          closeMenu(panel, toggle, { restoreFocus: false });
         },
         { signal },
       );
