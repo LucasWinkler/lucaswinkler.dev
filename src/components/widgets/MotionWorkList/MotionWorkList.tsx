@@ -62,13 +62,7 @@ export function MotionWorkList({ items }: MotionWorkListProps) {
   const [liveMessage, setLiveMessage] = useState('');
   const shouldReduceMotion = useReducedMotion();
   const isDesktopLayout = useMediaQuery(minWidth('md'));
-  const layoutReady = useMemo(() => {
-    if (typeof window === 'undefined') {
-      return false;
-    }
-
-    return window.matchMedia(minWidth('md')).matches === isDesktopLayout;
-  }, [isDesktopLayout]);
+  const [layoutReady, setLayoutReady] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const itemIds = useMemo(() => items.map(item => item.id), [items]);
   const reduceMotion = shouldReduceMotion ?? false;
@@ -86,6 +80,10 @@ export function MotionWorkList({ items }: MotionWorkListProps) {
       return current !== null && validIds.has(current) ? current : itemIds[0];
     });
   }, [itemIds]);
+
+  useLayoutEffect(() => {
+    setLayoutReady(window.matchMedia(minWidth('md')).matches === isDesktopLayout);
+  }, [isDesktopLayout]);
 
   useLayoutEffect(() => {
     if (isDesktopLayout || !listRef.current) {
